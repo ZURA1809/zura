@@ -55,7 +55,6 @@ async function getSlike(cisti){
   }catch(e){ return []; }
 }
 async function getOpis(cisti){
-  // traži samo točno tu riječ, ne slično - ako naslov ne sadrži riječ, odbaci
   for(let lang of ['hr','en']){
     try{
       let s=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(cisti)+'&format=json&origin=*');
@@ -75,7 +74,6 @@ async function trazi(pojam){
   let div=document.getElementById('rezultat'); div.style.display='block'; div.innerHTML='<p>Tražim... ⏳</p>'; div.innerHTML='';
   let cisti=cistiPojam(pojam);
   let velika=cisti.charAt(0).toUpperCase()+cisti.slice(1);
-  // SLIKE
   if(trenutniTab==='slike'){
     let slike=await getSlike(cisti);
     if(slike.length){
@@ -85,20 +83,17 @@ async function trazi(pojam){
     } else div.innerHTML='<div class="kartica"><p>Nisam našao slike. Probaj samo jednu riječ, npr. "kolač"!</p></div>';
     return;
   }
-  // VIDEI - isti kao prije, savršeni, ne diram
   if(trenutniTab==='video'){
     let videi=[ {n:'Kako napraviti '+cisti, o:'Glavni video'}, {n:cisti+' - korak po korak', o:'Upute'}, {n:cisti+' - za početnike', o:'Za početnike'}, {n:'Zanimljivosti o: '+cisti, o:'Povezano'}, {n:cisti+' - savjeti i trikovi', o:'Povezano'} ];
     videi.forEach(v=>{ div.innerHTML+=`<div class="video"><div class="play">▶</div><div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.n)}" target="_blank"><b>${v.n}</b></a><br><span>${v.o}</span></div></div>`; });
     return;
   }
-  // UPUTE - samo koraci za točno to, nikakva definicija
   if(trenutniTab==='upute'){
     let slike=await getSlike(cisti);
     if(slike[0]) div.innerHTML+=`<div class="kartica"><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
     div.innerHTML+=`<div class="kartica"><h2>Kako napraviti ${cisti}?</h2><p>1. Pripremi sve što ti treba za ${cisti}.<br>2. Pogledaj kratki video - tamo se najbolje vidi.<br>3. Kreni polako, korak po korak.<br>4. Ne žuri - ako nešto ne uspije, probaj opet.<br>5. Kad završiš, probaj i pokaži drugima!</p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('kako napraviti '+cisti)}" target="_blank">Pogledaj video upute -></a></div>`;
     return;
   }
-  // POJEDNOSTAVI - samo 2-3 jednostavne rečenice, samo za tu riječ
   if(trenutniTab==='jednostavno'){
     let opis=await getOpis(cisti);
     if(opis){
@@ -109,7 +104,6 @@ async function trazi(pojam){
     }
     return;
   }
-  // SVE - slika + kako + video, bez definicije pite
   if(trenutniTab==='sve'){
     let slike=await getSlike(cisti);
     if(slike[0]) div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
