@@ -18,7 +18,9 @@ body{ margin:0; background:#0a0f1e; font-family:Arial; color:white; display:flex
 .kartica{ background:#1a2233; border-radius:20px; padding:20px; margin-bottom:15px; }
 .kartica img{ width:100%; border-radius:15px; margin-bottom:10px; }
 .kartica h2{ color:#ff5da2; margin:0 0 10px 0; }
+.kartica h3{ color:#ff5da2; margin:15px 0 5px 0; }
 .kartica p{ line-height:1.6; color:#ddd; }
+.kartica li{ line-height:1.7; color:#ddd; }
 .kartica a{ color:#ff5da2; font-weight:bold; }
 .mreza{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .mreza img{ width:100%; height:140px; object-fit:cover; border-radius:15px; }
@@ -32,7 +34,7 @@ body{ margin:0; background:#0a0f1e; font-family:Arial; color:white; display:flex
 <div class="logo">ZURA</div>
 <div class="sub">Pitaj me bilo što!</div>
 <form class="box" id="forma">
-<input id="upit" placeholder="Npr. kolač, pas, svemir..." autofocus>
+<input id="upit" placeholder="Npr. čokoladni kolač, pas, svemir..." autofocus>
 <button type="submit">Traži na ZURA-i</button>
 </form>
 <div class="tabs">
@@ -48,11 +50,25 @@ let trenutniTab='sve'; let zadnjiPojam='';
 document.querySelectorAll('.tab').forEach(b=>{ b.addEventListener('click',()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('aktivan')); b.classList.add('aktivan'); trenutniTab=b.dataset.tab; if(zadnjiPojam) trazi(zadnjiPojam); }); });
 document.getElementById('forma').addEventListener('submit',function(e){ e.preventDefault(); let p=document.getElementById('upit').value.trim(); if(!p) return; zadnjiPojam=p; trazi(p); });
 function cistiPojam(p){ let c=p.toLowerCase().replace(/kako|napraviti|napravit|ispeći|ispeci|naučiti|naučit|što je|sto je|\?/gi,'').trim(); return c||p; }
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+const RECEPTI={
+ 'kolac':{ opis:'Kolač je slatko jelo koje se peče u pećnici. Radi se od brašna, šećera, jaja i mlijeka. Jede se za rođendan, blagdane i kad dođu gosti.', sastojci:['300 g brašna','200 g šećera','3 jaja','1 dl mlijeka','1 dl ulja','1 prašak za pecivo','1 vanilin šećer'], koraci:['1. Upali pećnicu na 180°C.','2. Pomiješaj jaja i šećer dok ne postane pjenasto.','3. Dodaj mlijeko i ulje, pa brašno s praškom za pecivo.','4. Izlij u namazan pleh.','5. Peci 30 minuta. Probaj čačkalicom - ako je suha, gotov je.'] },
+ 'cokoladni kolac':{ opis:'Čokoladni kolač je najdraži kolač na svijetu. Sočan je, sladak i miriše po čokoladi.', sastojci:['250 g brašna','200 g šećera','3 jaja','200 g čokolade','100 g maslaca','1 dl mlijeka','1 prašak za pecivo'], koraci:['1. Upali pećnicu na 180°C.','2. Otopi čokoladu i maslac.','3. Umuti jaja i šećer, dodaj otopljenu čokoladu.','4. Dodaj brašno i mlijeko.','5. Peci 30 minuta na 180°C.'] },
+ 'brownie':{ opis:'Brownie je gusti čokoladni kolač iz Amerike. Izvana je hrskav, iznutra mekan kao blato.', sastojci:['200 g čokolade','150 g maslaca','150 g šećera','3 jaja','100 g brašna','prstohvat soli'], koraci:['1. Upali pećnicu na 175°C.','2. Otopi čokoladu i maslac.','3. Dodaj šećer, pa jedno po jedno jaje.','4. Umiješaj brašno.','5. Peci 25 minuta - iznutra mora ostati malo mekan.'] },
+ 'palacinke':{ opis:'Palačinke su tanke okrugle pločice od tijesta. Pune se čokoladom, pekmezom ili sirom.', sastojci:['250 g brašna','2 jaja','5 dl mlijeka','1 žlica šećera','prstohvat soli','malo ulja za tavu'], koraci:['1. Pomiješaj brašno, jaja, mlijeko, šećer i sol.','2. Pusti 10 minuta da odstoji.','3. Zagrij tavu s malo ulja.','4. Izlij jednu kutlaču i peci 1 minutu sa svake strane.','5. Namaži čokoladom i zarolaj.'] },
+ 'jabucni kolac':{ opis:'Jabučni kolač je kolač s jabukama i cimetom. Miriše po kući i najbolji je dok je još topao.', sastojci:['4 jabuke','300 g brašna','200 g šećera','3 jaja','1 dl ulja','1 žličica cimeta','1 prašak za pecivo'], koraci:['1. Upali pećnicu na 180°C.','2. Oguli i nareži jabuke na kockice.','3. Umuti jaja i šećer, dodaj ulje i brašno.','4. Umiješaj jabuke i cimet.','5. Peci 35 minuta.'] },
+ 'cheesecake':{ opis:'Cheesecake je kolač od sira. Odozdo ima kekse, gore kremasti sir.', sastojci:['300 g keksa','100 g maslaca','500 g krem sira','150 g šećera','2 jaja','1 vrhnje za šlag'], koraci:['1. Zdrobi kekse i pomiješaj s otopljenim maslacem, utisni u kalup.','2. Pomiješaj sir, šećer i jaja.','3. Izlij preko keksa.','4. Peci 45 minuta na 160°C.','5. Ohladi u frižideru 3 sata.'] },
+ 'tiramisu':{ opis:'Tiramisu je talijanski kolač od keksa, kave i kreme od mascarponea. Ne peče se.', sastojci:['500 g mascarponea','3 jaja','100 g šećera','200 g piškota','2 dl jake kave','kakao za posipanje'], koraci:['1. Skuhaj kavu i ohladi je.','2. Umuti žumanjke sa šećerom, dodaj mascarpone.','3. Umoči piškote u kavu, slaži red piškota, red kreme.','4. Pospaj kakaom.','5. Stavi u frižider 4 sata.'] },
+ 'muffin':{ opis:'Muffin je mali okrugli kolačić u papirnatoj košarici. Može biti s čokoladom, borovnicama ili bananom.', sastojci:['250 g brašna','150 g šećera','2 jaja','1 dl ulja','1 dl mlijeka','1 prašak za pecivo','100 g čokoladnih kapljica'], koraci:['1. Upali pećnicu na 180°C.','2. Pomiješaj sve suho, pa dodaj mokro.','3. Umiješaj čokoladu.','4. Napuni košarice do 3/4.','5. Peci 20 minuta.'] }
+};
+function nadjiRecept(cisti){
+  let n=norm(cisti);
+  for(let k in RECEPTI){ if(n.includes(k)) return RECEPTI[k]; }
+  if(n.includes('kolac')) return RECEPTI['kolac'];
+  return null;
+}
 async function getSlike(cisti){
-  try{
-    let r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(cisti)+'&page_size=6');
-    let d=await r.json(); return d.results.map(x=>x.url);
-  }catch(e){ return []; }
+  try{ let r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(cisti)+'&page_size=6'); let d=await r.json(); return d.results.map(x=>x.url); }catch(e){ return []; }
 }
 async function getOpis(cisti){
   for(let lang of ['hr','en']){
@@ -60,27 +76,28 @@ async function getOpis(cisti){
       let s=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(cisti)+'&format=json&origin=*');
       let sd=await s.json();
       for(let hit of sd.query.search){
-        let naslov=hit.title.toLowerCase();
-        if(!naslov.includes(cisti.toLowerCase().split(' ')[0])) continue;
+        if(!hit.title.toLowerCase().includes(cisti.toLowerCase().split(' ')[0])) continue;
         let r=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title));
-        let d=await r.json();
-        if(d.extract) return {naslov:d.title, tekst:d.extract};
+        let d=await r.json(); if(d.extract) return {naslov:d.title, tekst:d.extract};
       }
     }catch(e){}
   }
   return null;
 }
+function receptHtml(r, velika){
+  let h=`<div class="kartica"><h2>${velika}</h2><p>${r.opis}</p></div>`;
+  h+=`<div class="kartica"><h2>Sastojci za ${velika.toLowerCase()}</h2><ul>`+r.sastojci.map(s=>`<li>${s}</li>`).join('')+`</ul><h3>Upute - korak po korak</h3><p>${r.koraci.join('<br>')}</p></div>`;
+  return h;
+}
 async function trazi(pojam){
-  let div=document.getElementById('rezultat'); div.style.display='block'; div.innerHTML='<p>Tražim... ⏳</p>'; div.innerHTML='';
+  let div=document.getElementById('rezultat'); div.style.display='block'; div.innerHTML='';
   let cisti=cistiPojam(pojam);
   let velika=cisti.charAt(0).toUpperCase()+cisti.slice(1);
+  let recept=nadjiRecept(cisti);
+  let slike=await getSlike(cisti);
   if(trenutniTab==='slike'){
-    let slike=await getSlike(cisti);
-    if(slike.length){
-      let html='<div class="kartica"><h2>'+velika+'</h2><div class="mreza">';
-      slike.forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; });
-      html+='</div></div>'; div.innerHTML+=html;
-    } else div.innerHTML='<div class="kartica"><p>Nisam našao slike. Probaj samo jednu riječ, npr. "kolač"!</p></div>';
+    if(slike.length){ let html='<div class="kartica"><h2>'+velika+'</h2><div class="mreza">'; slike.forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; }); html+='</div></div>'; div.innerHTML+=html; }
+    else div.innerHTML='<div class="kartica"><p>Nisam našao slike. Probaj samo jednu riječ, npr. "kolač"!</p></div>';
     return;
   }
   if(trenutniTab==='video'){
@@ -89,32 +106,33 @@ async function trazi(pojam){
     return;
   }
   if(trenutniTab==='upute'){
-    let slike=await getSlike(cisti);
     if(slike[0]) div.innerHTML+=`<div class="kartica"><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
-    div.innerHTML+=`<div class="kartica"><h2>Kako napraviti ${cisti}?</h2><p>1. Pripremi sve što ti treba za ${cisti}.<br>2. Pogledaj kratki video - tamo se najbolje vidi.<br>3. Kreni polako, korak po korak.<br>4. Ne žuri - ako nešto ne uspije, probaj opet.<br>5. Kad završiš, probaj i pokaži drugima!</p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('kako napraviti '+cisti)}" target="_blank">Pogledaj video upute -></a></div>`;
+    if(recept){ div.innerHTML+=receptHtml(recept, velika); }
+    else {
+      let opis=await getOpis(cisti);
+      div.innerHTML+=`<div class="kartica"><h2>Upute za ${velika}</h2><p>${opis?opis.tekst.split('. ').slice(0,2).join('. ')+'.':velika+' - evo kako se radi.'}</p></div>`;
+    }
     return;
   }
   if(trenutniTab==='jednostavno'){
-    let opis=await getOpis(cisti);
-    if(opis){
-      let kratko=opis.tekst.split('. ').slice(0,2).join('. ')+'.';
-      div.innerHTML+=`<div class="kartica"><h2>${opis.naslov}</h2><p>Jednostavno: ${kratko} To je to, ukratko!</p></div>`;
-    } else {
-      div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><p>Jednostavno: ${velika} je nešto što si tražio. Najlakše je da pogledaš sliku i kratki video i odmah će ti biti jasno. To je to, ukratko!</p></div>`;
+    if(recept){ div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><p>Jednostavno: ${recept.opis}</p></div>`; }
+    else {
+      let opis=await getOpis(cisti);
+      div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><p>Jednostavno: ${opis?opis.tekst.split('. ').slice(0,2).join('. ')+'.':velika+' je nešto što si tražio.'} To je to, ukratko!</p></div>`;
     }
     return;
   }
+  // SVE - redoslijed: 1.SLIKA 2.ŠTO JE TO 3.SASTOJCI+UPUTE 4.VIDEO 5.JOŠ SLIKA
   if(trenutniTab==='sve'){
-    let slike=await getSlike(cisti);
     if(slike[0]) div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
-    div.innerHTML+=`<div class="kartica"><h2>Kako napraviti ${cisti}?</h2><p>1. Pripremi sve što ti treba.<br>2. Pogledaj video ispod.<br>3. Prati korak po korak.</p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('kako napraviti '+cisti)}" target="_blank">Video upute -></a></div>`;
+    if(recept){ div.innerHTML+=receptHtml(recept, velika); }
+    else {
+      let opis=await getOpis(cisti);
+      if(opis) div.innerHTML+=`<div class="kartica"><h2>Što je ${velika}?</h2><p>${opis.tekst.split('. ').slice(0,3).join('. ')}.</p></div>`;
+    }
     let videi=[ {n:'Kako napraviti '+cisti, o:'Glavni video'}, {n:cisti+' - korak po korak', o:'Upute'} ];
     videi.forEach(v=>{ div.innerHTML+=`<div class="video"><div class="play">▶</div><div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.n)}" target="_blank"><b>${v.n}</b></a><br><span>${v.o}</span></div></div>`; });
-    if(slike.length>1){
-      let html='<div class="kartica"><h2>Još slika</h2><div class="mreza">';
-      slike.slice(1,5).forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; });
-      html+='</div></div>'; div.innerHTML+=html;
-    }
+    if(slike.length>1){ let html='<div class="kartica"><h2>Još slika</h2><div class="mreza">'; slike.slice(1,5).forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; }); html+='</div></div>'; div.innerHTML+=html; }
     return;
   }
 }
