@@ -1,183 +1,935 @@
 <!DOCTYPE html>
 <html lang="hr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZURA</title>
-<style>
-body{ margin:0; background:#0a0f1e; font-family:Arial; color:white; display:flex; flex-direction:column; align-items:center; padding:20px; }
-.logo{ font-size:80px; font-weight:900; color:#ff5da2; font-style:italic; margin:20px 0 5px 0; }
-.sub{ color:#aab; margin-bottom:20px; }
-.box{ width:95%; max-width:600px; background:#1a2233; border-radius:30px; display:flex; padding:8px 8px 8px 20px; }
-.box input{ flex:1; background:transparent; border:none; outline:none; font-size:18px; color:white; }
-.box button{ background:#ff5da2; color:white; border:none; padding:12px 22px; border-radius:25px; font-weight:bold; cursor:pointer; }
-.tabs{ display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; justify-content:center; }
-.tab{ background:#1a2233; color:#aab; border:none; padding:10px 18px; border-radius:20px; font-weight:bold; cursor:pointer; }
-.tab.aktivan{ background:#ff5da2; color:white; }
-#rezultat{ width:95%; max-width:600px; margin-top:20px; display:none; }
-.kartica{ background:#1a2233; border-radius:20px; padding:20px; margin-bottom:15px; }
-.kartica img{ width:100%; border-radius:15px; margin-bottom:10px; }
-.kartica h2{ color:#ff5da2; margin:0 0 10px 0; }
-.kartica h3{ color:#ff5da2; margin:15px 0 5px 0; }
-.kartica p{ line-height:1.6; color:#ddd; }
-.kartica li{ line-height:1.7; color:#ddd; }
-.kartica a{ color:#ff5da2; font-weight:bold; }
-.mreza{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.mreza img{ width:100%; height:140px; object-fit:cover; border-radius:15px; }
-.video{ background:#1a2233; border-radius:20px; padding:15px; margin-bottom:12px; display:flex; gap:12px; align-items:center; }
-.video .play{ width:70px; height:50px; background:#ff5da2; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
-.video b{ color:white; }
-.video span{ color:#aab; font-size:13px; }
-</style>
-</head>
-<body>
-<div class="logo">ZURA</div>
-<div class="sub">Pitaj me bilo što!</div>
-<form class="box" id="forma">
-<input id="upit" placeholder="Npr. kako napraviti tortu, što je nogomet..." autofocus>
-<button type="submit">Traži na ZURA-i</button>
-</form>
-<div class="tabs">
-<button class="tab aktivan" data-tab="sve">SVE</button>
-<button class="tab" data-tab="slike">SLIKE</button>
-<button class="tab" data-tab="video">VIDEI</button>
-<button class="tab" data-tab="upute">UPUTE</button>
-<button class="tab" data-tab="jednostavno">POJEDNOSTAVI</button>
-</div>
-<div id="rezultat"></div>
-<script>
-let trenutniTab='sve'; let zadnjiPojam='';
-document.querySelectorAll('.tab').forEach(b=>{ b.addEventListener('click',()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('aktivan')); b.classList.add('aktivan'); trenutniTab=b.dataset.tab; if(zadnjiPojam) trazi(zadnjiPojam); }); });
-document.getElementById('forma').addEventListener('submit',function(e){ e.preventDefault(); let p=document.getElementById('upit').value.trim(); if(!p) return; zadnjiPojam=p; trazi(p); });
-function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-// KAKO GOOGLE ZNA: gleda cijelu rečenicu, ne samo jednu riječ
-function razumijUpit(p){
-  let original=p.toLowerCase();
-  let jeHrana = /napravit|ispec|recept|sastojc|ispeci|pecenje|kuhat|skuh/.test(original);
-  let jeStoJe = /sto je|sta je|što je|šta je/.test(original);
-  let cisti = original.replace(/kako|napraviti|napravit|ispeći|ispeci|naučiti|naučit|što je|sto je|šta je|sta je|recept za|recept|\?/gi,'').trim();
-  // AKUZATIV -> NOMINATIV: tortu -> torta, pizzu -> pizza, juhu -> juha
-  let mapa = { 'tortu':'torta','pizzu':'pizza','juhu':'juha','tjesteninu':'tjestenina','salatu':'salata','palacinku':'palačinka','cokoladu':'čokolada','kavu':'kava','supu':'juha','kornjacu':'kornjača','nogometu':'nogomet','psu':'pas','macku':'mačka','pticu':'ptica' };
-  let n = norm(cisti);
-  if(mapa[n]) cisti = mapa[n];
-  // Ako je hrana, a riječ završava na -u (tortu), probaj maknuti u i dodati a
-  if(jeHrana && cisti.endsWith('u') && !cisti.endsWith('ju')){
-    let proba = cisti.slice(0,-1)+'a';
-    // samo za poznate hrane
-    if(['torta','pizza','juha','salata','palačinka'].includes(proba)) cisti = proba;
-  }
-  return { cisti:cisti, jeHrana:jeHrana, jeStoJe:jeStoJe };
-}
-const RECEPTI={
- 'torta':{ opis:'Torta je svečani slatki kolač. Viša je od običnog kolača i ima više slojeva kreme. Radi se za rođendan.', sastojci:['3 biskvita (ili 300 g brašna, 200 g šećera, 6 jaja)','500 ml vrhnja za šlag','200 g čokolade','100 g šećera u prahu','voće po želji'], koraci:['1. Ispeci 3 biskvita.','2. Istuci šlag s čokoladom.','3. Slaži: biskvit, krema, biskvit, krema.','4. Ukrasiti voćem.','5. Ohladi 2 sata u frižideru.'] },
- 'kolac':{ opis:'Kolač je slatko jelo koje se peče u pećnici. Radi se od brašna, šećera, jaja i mlijeka.', sastojci:['300 g brašna','200 g šećera','3 jaja','1 dl mlijeka','1 dl ulja','1 prašak za pecivo'], koraci:['1. Upali pećnicu na 180°C.','2. Pomiješaj jaja i šećer.','3. Dodaj mlijeko, ulje i brašno.','4. Peci 30 minuta.'] },
- 'cokoladni kolac':{ opis:'Čokoladni kolač je najdraži kolač na svijetu. Sočan je i miriše po čokoladi.', sastojci:['250 g brašna','200 g šećera','3 jaja','200 g čokolade','100 g maslaca','1 dl mlijeka','1 prašak za pecivo'], koraci:['1. Upali pećnicu na 180°C.','2. Otopi čokoladu i maslac.','3. Umuti jaja i šećer, dodaj čokoladu.','4. Dodaj brašno i mlijeko.','5. Peci 30 minuta.'] },
- 'palacinke':{ opis:'Palačinke su tanke okrugle pločice od tijesta. Pune se čokoladom ili pekmezom.', sastojci:['250 g brašna','2 jaja','5 dl mlijeka','1 žlica šećera','prstohvat soli'], koraci:['1. Pomiješaj sve.','2. Pusti 10 minuta.','3. Peci 1 minutu sa svake strane na tavi.','4. Namaži čokoladom.'] },
- 'pizza':{ opis:'Pizza je talijansko jelo - tijesto, rajčica, sir i šunka. Peče se u jako vrućoj pećnici.', sastojci:['500 g brašna','1 kvasac','3 dl tople vode','200 g rajčice','200 g sira','100 g šunke'], koraci:['1. Zamijesi tijesto i pusti 1 sat.','2. Razvaljaj, namaži rajčicom.','3. Stavi sir i šunku.','4. Peci 12 minuta na 250°C.'] }
-};
-function nadjiRecept(cisti){
-  let n=norm(cisti);
-  for(let k in RECEPTI){ if(n.includes(k)) return RECEPTI[k]; }
-  if(n.includes('kolac')) return RECEPTI['kolac'];
-  return null;
-}
-// 1. PROBLEM SLIKAMA: Prvo traži sliku s Wikipedije - to je uvijek prava, prepoznatljiva slika!
-async function getWikiSlika(cisti){
-  try{
-    let r=await fetch('https://hr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(cisti.charAt(0).toUpperCase()+cisti.slice(1)));
-    let d=await r.json();
-    if(d.thumbnail && d.thumbnail.source) return d.thumbnail.source;
-    if(d.originalimage && d.originalimage.source) return d.originalimage.source;
-  }catch(e){}
-  try{
-    let r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(cisti.charAt(0).toUpperCase()+cisti.slice(1)));
-    let d=await r.json();
-    if(d.thumbnail && d.thumbnail.source) return d.thumbnail.source;
-  }catch(e){}
-  return null;
-}
-async function getSlike(cisti){
-  let wiki=await getWikiSlika(cisti);
-  let ostale=[];
-  try{ let r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(cisti)+'&page_size=5'); let d=await r.json(); ostale=d.results.map(x=>x.url); }catch(e){}
-  let sve=[];
-  if(wiki) sve.push(wiki);
-  ostale.forEach(u=>{ if(u!==wiki) sve.push(u); });
-  return sve;
-}
-async function getOpis(cisti, jeHrana){
-  for(let lang of ['hr','en']){
-    try{
-      let traziPojam=cisti;
-      // Ako je hrana, traži baš tu hranu, ne životinju s istim imenom!
-      if(jeHrana && lang==='hr' && norm(cisti)==='torta') traziPojam='Torta (kolač)';
-      let s=await fetch('https://'+lang+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(traziPojam)+'&format=json&origin=*');
-      let sd=await s.json();
-      for(let hit of sd.query.search){
-        // Preskoči kornjaču kad tražimo tortu kao kolač!
-        if(jeHrana && /kornjača|tortu|životinja|gmaz/.test(hit.title.toLowerCase())) continue;
-        if(jeHrana && /kornjača/.test(hit.snippet.toLowerCase())) continue;
-        let r=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title));
-        let d=await r.json();
-        if(d.extract) return {naslov:d.title, tekst:d.extract};
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>ZURA — pretraži jednostavnije</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #151d32;
+      --panel-2: #1b2640;
+      --text: #f5f6fb;
+      --muted: #aab4ca;
+      --pink: #ff5da2;
+      --pink-2: #ff83b8;
+      --line: rgba(255,255,255,.09);
+      --shadow: 0 18px 55px rgba(0,0,0,.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px 50px;
+      background: radial-gradient(ellipse at 50% -15%, #27365d 0, var(--bg) 55%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .shell {
+      width: min(920px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 34px 0 24px;
+    }
+
+    .logo {
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(58px, 12vw, 88px);
+      line-height: 1;
+      letter-spacing: -5px;
+      font-weight: 950;
+      font-style: italic;
+      text-shadow: 0 8px 35px rgba(255,93,162,.15);
+    }
+
+    .tagline {
+      color: var(--muted);
+      margin: 14px 0 0;
+      font-size: 16px;
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      margin: 12px auto 0;
+      width: min(720px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-wrap:focus-within {
+      border-color: rgba(255,93,162,.7);
+      box-shadow: 0 0 0 4px rgba(255,93,162,.09), var(--shadow);
+    }
+
+    #query {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 14px;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      font-size: 17px;
+    }
+
+    #query::placeholder { color: #8490a9; }
+
+    .primary {
+      border: 0;
+      border-radius: 16px;
+      padding: 0 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--pink), #e94791);
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+
+    .primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--pink-2);
+      outline-offset: 3px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin: 20px 0 0;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: rgba(21,29,50,.9);
+      color: var(--muted);
+      padding: 10px 17px;
+      border-radius: 999px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .tab:hover {
+      color: white;
+      border-color: rgba(255,93,162,.5);
+    }
+
+    .tab[aria-pressed="true"] {
+      color: white;
+      background: var(--pink);
+      border-color: var(--pink);
+    }
+
+    .hint {
+      color: #8490a9;
+      font-size: 13px;
+      text-align: center;
+      margin: 14px 0 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 30px 0 13px;
+    }
+
+    .toolbar h2 {
+      font-size: 16px;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .quiet {
+      border: 0;
+      background: transparent;
+      color: var(--pink-2);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 13px;
+    }
+
+    #status {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .results {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(27,38,64,.98), rgba(21,29,50,.98));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.12);
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 9px;
+      color: var(--pink-2);
+      font-size: 19px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #d5dbea;
+      line-height: 1.7;
+    }
+
+    .eyebrow {
+      color: #8f9bb4;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: 8px;
+    }
+
+    .source {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--pink-2);
+      font-size: 13px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .source:hover { text-decoration: underline; }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .image-item { min-width: 0; }
+
+    .image-item a {
+      color: var(--pink-2);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .image-item img {
+      display: block;
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #0b1020;
+      margin-bottom: 7px;
+    }
+
+    .license {
+      display: block;
+      color: #8f9bb4;
+      font-size: 11px;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .link-card {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .link-card:hover h3 { text-decoration: underline; }
+
+    .play {
+      width: 54px;
+      height: 44px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(255,93,162,.16);
+      color: var(--pink-2);
+      font-size: 20px;
+    }
+
+    .link-card h3 {
+      font-size: 16px;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .link-card p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .history button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .history button:hover {
+      color: white;
+      border-color: var(--pink);
+    }
+
+    footer {
+      color: #77839d;
+      font-size: 12px;
+      text-align: center;
+      margin: 38px auto 0;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    @media (max-width:560px) {
+      body { padding: 15px 13px 36px; }
+      header { padding-top: 28px; }
+
+      .search-wrap {
+        flex-direction: column;
+        border-radius: 19px;
       }
-    }catch(e){}
-  }
-  return null;
-}
-function receptHtml(r, velika){
-  let h=`<div class="kartica"><h2>${velika}</h2><p>${r.opis}</p></div>`;
-  h+=`<div class="kartica"><h2>Sastojci za ${velika.toLowerCase()}</h2><ul>`+r.sastojci.map(s=>`<li>${s}</li>`).join('')+`</ul><h3>Upute - korak po korak</h3><p>${r.koraci.join('<br>')}</p></div>`;
-  return h;
-}
-async function trazi(pojam){
-  let div=document.getElementById('rezultat'); div.style.display='block'; div.innerHTML='';
-  let info=razumijUpit(pojam);
-  let cisti=info.cisti;
-  let velika=cisti.charAt(0).toUpperCase()+cisti.slice(1);
-  let recept= info.jeHrana ? nadjiRecept(cisti) : null;
-  if(!recept && info.jeHrana && cisti==='torta') recept=RECEPTI['torta'];
-  let slike=await getSlike(cisti);
-  if(trenutniTab==='slike'){
-    if(slike.length){ let html='<div class="kartica"><h2>'+velika+'</h2><div class="mreza">'; slike.forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; }); html+='</div></div>'; div.innerHTML+=html; }
-    else div.innerHTML='<div class="kartica"><p>Nisam našao slike.</p></div>';
-    return;
-  }
-  if(trenutniTab==='video'){
-    let videi=[ {n:(info.jeHrana?'Kako napraviti ':'')+cisti, o:'Glavni video'}, {n:cisti+' - korak po korak', o:'Upute'}, {n:cisti+' - za početnike', o:'Za početnike'}, {n:'Zanimljivosti o: '+cisti, o:'Povezano'} ];
-    videi.forEach(v=>{ div.innerHTML+=`<div class="video"><div class="play">▶</div><div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.n)}" target="_blank"><b>${v.n}</b></a><br><span>${v.o}</span></div></div>`; });
-    return;
-  }
-  if(trenutniTab==='upute'){
-    if(slike[0]) div.innerHTML+=`<div class="kartica"><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
-    if(recept){ div.innerHTML+=receptHtml(recept, velika); }
-    else {
-      let opis=await getOpis(cisti, info.jeHrana);
-      div.innerHTML+=`<div class="kartica"><h2>Upute za ${velika}</h2><p>${opis?opis.tekst.split('. ').slice(0,2).join('. ')+'.':'Evo kako se radi.'}</p></div>`;
+
+      #query { padding: 12px 10px; }
+
+      .primary { min-height: 48px; }
+
+      .tab {
+        padding: 9px 13px;
+        font-size: 12px;
+      }
+
+      .card { padding: 17px; }
     }
-    return;
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+
+    <header>
+      <h1 class="logo">ZURA</h1>
+      <p class="tagline">Sve što tražiš. Na jednom mjestu.</p>
+
+      <form class="search-wrap" id="searchForm">
+        <input
+          id="query"
+          type="search"
+          placeholder="Što želiš pronaći?"
+          autocomplete="off"
+          aria-label="Upiši pojam za pretraživanje"
+        >
+        <button class="primary" type="submit">Pretraži ZURU</button>
+      </form>
+
+      <nav class="tabs" aria-label="Vrsta rezultata">
+        <button class="tab" data-tab="sve" aria-pressed="true">SVE</button>
+        <button class="tab" data-tab="slike" aria-pressed="false">SLIKE</button>
+        <button class="tab" data-tab="video" aria-pressed="false">VIDEI</button>
+        <button class="tab" data-tab="upute" aria-pressed="false">UPUTE</button>
+        <button class="tab" data-tab="jednostavno" aria-pressed="false">POJEDNOSTAVI</button>
+      </nav>
+
+      <p class="hint">
+        Primjer: što je svemir, kako nastaje duga, povijest nogometa…
+      </p>
+    </header>
+
+    <section id="historySection" class="hidden" aria-label="Nedavna pretraživanja">
+      <div class="toolbar">
+        <h2>Nedavna pretraživanja</h2>
+        <button class="quiet" id="clearHistory" type="button">Obriši povijest</button>
+      </div>
+      <div class="history" id="history"></div>
+    </section>
+
+    <section aria-live="polite" aria-busy="false">
+      <div class="toolbar">
+        <h2 id="resultTitle">Istraži nešto novo</h2>
+      </div>
+
+      <div id="status">
+        Upiši pojam i odaberi kategoriju koja te zanima.
+      </div>
+
+      <div id="results" class="results"></div>
+    </section>
+
+    <footer>
+      ZURA okuplja rezultate iz vanjskih izvora.
+      Dostupnost i točnost ovise o tim servisima.
+      Slike mogu imati različite licence — provjeri uvjete korištenja prije ponovne objave.
+    </footer>
+
+  </main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+
+  const form = $("#searchForm");
+  const input = $("#query");
+  const results = $("#results");
+  const status = $("#status");
+  const resultTitle = $("#resultTitle");
+  const tabs = [...document.querySelectorAll(".tab")];
+  const historySection = $("#historySection");
+  const historyEl = $("#history");
+  const clearHistoryButton = $("#clearHistory");
+
+  let activeTab = "sve";
+  let lastQuery = "";
+  let controller = null;
+  let requestNumber = 0;
+
+  const setStatus = (message, visible = true) => {
+    status.textContent = message;
+    status.classList.toggle("hidden", !visible);
+  };
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+
+    return node;
   }
-  if(trenutniTab==='jednostavno'){
-    if(recept){ div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><p>Jednostavno: ${recept.opis}</p></div>`; }
-    else {
-      let opis=await getOpis(cisti, info.jeHrana);
-      div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><p>Jednostavno: ${opis?opis.tekst.split('. ').slice(0,2).join('. ')+'.':'To je to!'}</p></div>`;
+
+  function link(url, label, className = "source") {
+    const a = element("a", className, label);
+
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    return a;
+  }
+
+  function card(title, description, sourceUrl, sourceLabel = "Otvori izvor") {
+    const box = element("article", "card");
+
+    box.append(element("h3", "", title));
+
+    if (description) {
+      box.append(element("p", "", description));
     }
-    return;
-  }
-  if(trenutniTab==='sve'){
-    if(slike[0]) div.innerHTML+=`<div class="kartica"><h2>${velika}</h2><img src="${slike[0]}" onerror="this.parentElement.remove()"></div>`;
-    if(recept){ div.innerHTML+=receptHtml(recept, velika); }
-    else {
-      let opis=await getOpis(cisti, info.jeHrana);
-      if(opis) div.innerHTML+=`<div class="kartica"><h2>Što je ${velika}?</h2><p>${opis.tekst.split('. ').slice(0,3).join('. ')}.</p></div>`;
+
+    if (sourceUrl) {
+      box.append(link(sourceUrl, sourceLabel));
     }
-    let videi=[ {n:(info.jeHrana?'Kako napraviti ':'')+cisti, o:'Glavni video'}, {n:cisti+' - korak po korak', o:'Upute'} ];
-    videi.forEach(v=>{ div.innerHTML+=`<div class="video"><div class="play">▶</div><div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.n)}" target="_blank"><b>${v.n}</b></a><br><span>${v.o}</span></div></div>`; });
-    if(slike.length>1){ let html='<div class="kartica"><h2>Još slika</h2><div class="mreza">'; slike.slice(1,5).forEach(u=>{ html+=`<img src="${u}" onerror="this.remove()">`; }); html+='</div></div>'; div.innerHTML+=html; }
-    return;
+
+    return box;
   }
-}
+
+  function cleanQuery(value) {
+    return value.trim()
+      .replace(/^(molim te\s+)?(što je|sta je|šta je|tko je|tko su|kako|zašto|zasto|gdje|kada)\s+/i, "")
+      .replace(/[?!]+$/g, "")
+      .trim() || value.trim();
+  }
+
+  async function fetchJson(url, signal) {
+    const response = await fetch(url, {
+      signal,
+      headers: { "Accept": "application/json" }
+    });
+
+    if (!response.ok) {
+      throw new Error("Vanjski servis trenutno nije dostupan.");
+    }
+
+    return response.json();
+  }
+
+  async function findWikipediaSummary(query, signal) {
+    const searchUrl =
+      "https://hr.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+      encodeURIComponent(query) +
+      "&format=json&origin=*&srlimit=5";
+
+    const searchData = await fetchJson(searchUrl, signal);
+    const hits = searchData?.query?.search || [];
+
+    if (!hits.length) return null;
+
+    for (const hit of hits.slice(0, 3)) {
+      const summaryUrl =
+        "https://hr.wikipedia.org/api/rest_v1/page/summary/" +
+        encodeURIComponent(hit.title);
+
+      try {
+        const data = await fetchJson(summaryUrl, signal);
+
+        if (data.extract) {
+          return {
+            title: data.title || hit.title,
+            text: data.extract,
+            url: data.content_urls?.desktop?.page ||
+              "https://hr.wikipedia.org/wiki/" +
+              encodeURIComponent(hit.title.replace(/ /g, "_")),
+            image: data.thumbnail?.source ||
+              data.originalimage?.source || null
+          };
+        }
+      } catch (error) {
+        if (error.name === "AbortError") throw error;
+      }
+    }
+
+    return null;
+  }
+
+  async function findImages(query, signal) {
+    const url =
+      "https://api.openverse.org/v1/images/?q=" +
+      encodeURIComponent(query) +
+      "&page_size=8";
+
+    const data = await fetchJson(url, signal);
+
+    return (data.results || []).map(item => ({
+      image: item.thumbnail || item.url,
+      page: item.foreign_landing_url || item.url,
+      title: item.title || "Slika bez naslova",
+      creator: item.creator || "Autor nije naveden",
+      license: item.license || "Licenca nije navedena",
+      licenseUrl: item.license_url || ""
+    })).filter(item => item.image && item.page);
+  }
+
+  function addImageResults(items) {
+    if (!items.length) {
+      results.append(
+        card("Nema pronađenih slika", "Pokušaj s drugim ili preciznijim pojmom.")
+      );
+      return;
+    }
+
+    const box = element("article", "card");
+    box.append(element("h3", "", "Pronađene slike"));
+
+    const grid = element("div", "image-grid");
+
+    items.forEach(item => {
+      const wrapper = element("div", "image-item");
+
+      const a = link(item.page, "");
+      a.className = "";
+
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.title;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+
+      img.addEventListener("error", () => wrapper.remove(), { once: true });
+
+      a.append(img);
+      wrapper.append(a);
+      wrapper.append(link(item.page, item.title));
+
+      const license = element(
+        "small",
+        "license",
+        item.creator + " · " + item.license
+      );
+
+      wrapper.append(license);
+
+      if (item.licenseUrl) {
+        wrapper.append(link(item.licenseUrl, "Detalji licence"));
+      }
+
+      grid.append(wrapper);
+    });
+
+    box.append(grid);
+    results.append(box);
+  }
+
+  function addVideoResults(query) {
+    const box = element("article", "card");
+
+    box.append(element("h3", "", "Videozapisi na YouTubeu"));
+
+    box.append(element(
+      "p",
+      "",
+      "Ovo su izravne pretrage na YouTubeu, a ne popis pojedinačno dohvaćenih videa."
+    ));
+
+    const list = element("div", "link-list");
+
+    const searches = [
+      ["Najrelevantniji videozapisi", query],
+      ["Objašnjenja i vodiči", query + " objašnjenje vodič"],
+      ["Za početnike", query + " za početnike"]
+    ];
+
+    searches.forEach(([title, term]) => {
+      const a = link(
+        "https://www.youtube.com/results?search_query=" +
+        encodeURIComponent(term),
+        ""
+      );
+
+      a.className = "link-card";
+
+      const play = element("span", "play", "▶");
+      const text = element("div");
+
+      text.append(element("h3", "", title));
+      text.append(element("p", "", "Otvori rezultate pretraživanja na YouTubeu"));
+
+      a.append(play, text);
+      list.append(a);
+    });
+
+    box.append(list);
+    results.append(box);
+  }
+
+  function addWebSearchLinks(query) {
+    const box = element("article", "card");
+
+    box.append(element("h3", "", "Istraži i druge izvore"));
+
+    box.append(element(
+      "p",
+      "",
+      "Ako želiš širi izbor rezultata, otvori pretragu na nekom od ovih servisa."
+    ));
+
+    const list = element("div", "link-list");
+
+    const providers = [
+      ["Google", "https://www.google.com/search?q=" + encodeURIComponent(query)],
+      ["Bing", "https://www.bing.com/search?q=" + encodeURIComponent(query)],
+      ["DuckDuckGo", "https://duckduckgo.com/?q=" + encodeURIComponent(query)]
+    ];
+
+    providers.forEach(([name, url]) => {
+      const a = link(url, name + " — pretraži pojam");
+      a.className = "source";
+      a.style.display = "block";
+      list.append(a);
+    });
+
+    box.append(list);
+    results.append(box);
+  }
+
+  function simplify(text, maxSentences = 3) {
+    const normalized = text.replace(/\s+/g, " ").trim();
+
+    const sentences =
+      normalized.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [normalized];
+
+    return sentences.slice(0, maxSentences).join(" ").trim();
+  }
+
+  async function runSearch(rawQuery) {
+    const query = rawQuery.trim();
+
+    if (!query) {
+      setStatus("Upiši pojam koji želiš pretražiti.");
+      input.focus();
+      return;
+    }
+
+    lastQuery = query;
+
+    const thisRequest = ++requestNumber;
+
+    if (controller) controller.abort();
+
+    controller = new AbortController();
+    const signal = controller.signal;
+
+    results.replaceChildren();
+
+    setStatus("Pretražujem...");
+
+    resultTitle.textContent = "Rezultati za: " + query;
+
+    document.querySelector('[aria-live="polite"]')
+      .setAttribute("aria-busy", "true");
+
+    saveHistory(query);
+
+    const term = cleanQuery(query);
+
+    try {
+      if (activeTab === "video") {
+        addVideoResults(term);
+        setStatus("", false);
+
+      } else if (activeTab === "slike") {
+        const images = await findImages(term, signal);
+
+        if (thisRequest !== requestNumber) return;
+
+        addImageResults(images);
+        setStatus("", false);
+
+      } else {
+        const tasks = [];
+
+        if (activeTab === "sve") {
+          tasks.push(
+            findImages(term, signal).catch(error => {
+              if (error.name === "AbortError") throw error;
+              return [];
+            })
+          );
+        }
+
+        tasks.push(
+          findWikipediaSummary(term, signal).catch(error => {
+            if (error.name === "AbortError") throw error;
+            return null;
+          })
+        );
+
+        const values = await Promise.all(tasks);
+
+        if (thisRequest !== requestNumber) return;
+
+        let images = activeTab === "sve" ? values[0] : [];
+        const wiki = values[activeTab === "sve" ? 1 : 0];
+
+        if (activeTab === "sve") {
+          if (images.length) {
+            addImageResults(images.slice(0, 4));
+          }
+
+          if (wiki) {
+            results.append(
+              card(
+                wiki.title,
+                wiki.text,
+                wiki.url,
+                "Pročitaj više na Wikipediji"
+              )
+            );
+          }
+
+          addVideoResults(term);
+          addWebSearchLinks(term);
+
+        } else if (activeTab === "upute") {
+          if (wiki) {
+            if (wiki.image) {
+              const imageCard = element("article", "card");
+
+              const img = document.createElement("img");
+              img.src = wiki.image;
+              img.alt = wiki.title;
+              img.loading = "lazy";
+
+              img.style.cssText =
+                "width:100%;max-height:260px;object-fit:cover;border-radius:13px;margin-bottom:12px";
+
+              imageCard.append(img);
+              imageCard.append(element("h3", "", wiki.title));
+              imageCard.append(element("p", "", wiki.text));
+              imageCard.append(link(wiki.url, "Otvori izvor"));
+
+              results.append(imageCard);
+
+            } else {
+              results.append(card(wiki.title, wiki.text, wiki.url, "Otvori izvor"));
+            }
+          }
+
+          addWebSearchLinks(term + " upute");
+
+        } else if (activeTab === "jednostavno") {
+          if (wiki) {
+            results.append(
+              card(
+                "Jednostavno objašnjenje: " + wiki.title,
+                simplify(wiki.text),
+                wiki.url,
+                "Pročitaj cijeli izvor"
+              )
+            );
+
+          } else {
+            results.append(
+              card(
+                "Nisam pronašao pouzdan sažetak",
+                "Pokušaj s drugim pojmom ili otvori dodatne izvore."
+              )
+            );
+          }
+
+          addWebSearchLinks(term);
+        }
+
+        if (!results.children.length) {
+          results.append(
+            card("Nema rezultata", "Pokušaj s drugim ili preciznijim pojmom.")
+          );
+        }
+
+        setStatus("", false);
+      }
+
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (thisRequest !== requestNumber) return;
+
+      setStatus(
+        "Pretraživanje trenutno nije uspjelo. Provjeri internetsku vezu i pokušaj ponovno."
+      );
+
+      results.append(
+        card(
+          "Servis nije odgovorio",
+          "ZURA koristi vanjske servise; ponekad mogu biti privremeno nedostupni."
+        )
+      );
+
+    } finally {
+      if (thisRequest === requestNumber) {
+        document.querySelector('[aria-live="polite"]')
+          .setAttribute("aria-busy", "false");
+      }
+    }
+  }
+
+  function getHistory() {
+    try {
+      const data = JSON.parse(
+        localStorage.getItem("zura-history") || "[]"
+      );
+
+      return Array.isArray(data)
+        ? data.filter(x => typeof x === "string").slice(0, 6)
+        : [];
+
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(query) {
+    try {
+      const items = [
+        query,
+        ...getHistory().filter(
+          x => x.toLowerCase() !== query.toLowerCase()
+        )
+      ].slice(0, 6);
+
+      localStorage.setItem("zura-history", JSON.stringify(items));
+      renderHistory();
+
+    } catch {
+      // Povijest je dodatna funkcija; pretraživanje radi i bez nje.
+    }
+  }
+
+  function renderHistory() {
+    const items = getHistory();
+
+    historySection.classList.toggle("hidden", items.length === 0);
+    historyEl.replaceChildren();
+
+    items.forEach(item => {
+      const button = element("button", "", item);
+      button.type = "button";
+
+      button.addEventListener("click", () => {
+        input.value = item;
+        runSearch(item);
+      });
+
+      historyEl.append(button);
+    });
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    runSearch(input.value);
+  });
+
+  tabs.forEach(button => {
+    button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+
+      tabs.forEach(tab => {
+        tab.setAttribute("aria-pressed", String(tab === button));
+      });
+
+      if (lastQuery) runSearch(lastQuery);
+    });
+  });
+
+  clearHistoryButton.addEventListener("click", () => {
+    try {
+      localStorage.removeItem("zura-history");
+    } catch {}
+
+    renderHistory();
+  });
+
+  renderHistory();
+
+})();
 </script>
+
 </body>
 </html>
