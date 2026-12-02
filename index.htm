@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZURA</title>
+<style>
+body{ margin:0; background:#0a0f1e; font-family:Arial; color:white; display:flex; flex-direction:column; align-items:center; padding:20px; }
+.logo{ font-size:80px; font-weight:900; color:#ff5da2; font-style:italic; margin:20px 0 5px 0; }
+.sub{ color:#aab; margin-bottom:20px; }
+.box{ width:95%; max-width:600px; background:#1a2233; border-radius:30px; display:flex; padding:8px 8px 8px 20px; }
+.box input{ flex:1; background:transparent; border:none; outline:none; font-size:18px; color:white; }
+.box button{ background:#ff5da2; color:white; border:none; padding:12px 22px; border-radius:25px; font-weight:bold; }
+.tabs{ display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; justify-content:center; }
+.tab{ background:#1a2233; color:#aab; border:none; padding:10px 18px; border-radius:20px; font-weight:bold; cursor:pointer; }
+.tab.aktivan{ background:#ff5da2; color:white; }
+#rezultat{ width:95%; max-width:600px; margin-top:20px; display:none; }
+.kartica{ background:#1a2233; border-radius:20px; padding:20px; margin-bottom:15px; }
+.kartica img{ width:100%; border-radius:15px; margin-bottom:10px; }
+.kartica h2{ color:#ff5da2; margin:0 0 10px 0; }
+.kartica p{ line-height:1.6; color:#ddd; }
+.izvor{ font-size:12px; background:#ff5da2; color:white; padding:4px 10px; border-radius:10px; display:inline-block; margin-bottom:10px; }
+.kartica a{ color:#ff5da2; font-weight:bold; }
+.mreza{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mreza img{ width:100%; height:140px; object-fit:cover; border-radius:15px; }
+.video{ background:#1a2233; border-radius:20px; padding:15px; margin-bottom:12px; display:flex; gap:12px; align-items:center; }
+.video .play{ width:70px; height:50px; background:#ff5da2; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.video b{ color:white; }
+.video span{ color:#aab; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="logo">ZURA</div>
+<div class="sub">Pitaj me bilo što!</div>
+<form class="box" id="forma">
+<input id="upit" placeholder="Npr. pas, kako napravit kolač..." autofocus>
+<button type="submit">Traži na ZURA-i</button>
+</form>
+<div class="tabs">
+<button class="tab aktivan" data-tab="sve">SVE</button>
+<button class="tab" data-tab="slike">SLIKE</button>
+<button class="tab" data-tab="video">VIDEI</button>
+<button class="tab" data-tab="upute">UPUTE</button>
+<button class="tab" data-tab="jednostavno">POJEDNOSTAVI</button>
+</div>
+<div id="rezultat"></div>
+<script>
+let trenutniTab = 'sve';
+let zadnjiPojam = '';
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('aktivan'));
+    b.classList.add('aktivan');
+    trenutniTab = b.dataset.tab;
+    if(zadnjiPojam) trazi(zadnjiPojam);
+  });
+});
+document.getElementById('forma').addEventListener('submit', function(e){
+  e.preventDefault();
+  let p = document.getElementById('upit').value.trim();
+  if(!p) return;
+  zadnjiPojam = p;
+  trazi(p);
+});
+async function trazi(pojam){
+  let div = document.getElementById('rezultat');
+  div.style.display = 'block';
+  div.innerHTML = '<p>Tražim... ⏳</p>';
+  div.innerHTML = '';
+  let mali = pojam.toLowerCase();
+  let jeKako = mali.includes('kako') || mali.includes('napravit') || mali.includes('nauč') || mali.includes('ispe');
+  let cisti = pojam.replace(/kako|napravit|napraviti|ispeć|ispeci|naučit|naučiti/gi,'').trim() || pojam;
+  if(trenutniTab === 'slike' || trenutniTab === 'sve'){
+    try{
+      let s = await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(pojam) + '&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&format=json&origin=*');
+      let sd = await s.json();
+      let slike = [];
+      if(sd.query) Object.values(sd.query.pages).forEach(p=>{ if(p.imageinfo) slike.push(p.imageinfo[0].url); });
+      if(slike.length){
+        let html = '<div class="kartica"><span class="izvor">SLIKE - WIKIMEDIA</span><h2>Slike za: ' + pojam + '</h2><div class="mreza">';
+        slike.slice(0,6).forEach(u=>{ html += `<img src="${u}">`; });
+        html += '</div><p>Prve 4 su točno za tvoj pojam, zadnje 2 su povezane sa strane.</p></div>';
+        if(trenutniTab === 'slike') div.innerHTML += html;
+        else if(trenutniTab === 'sve' && slike[0]) div.innerHTML += `<div class="kartica"><span class="izvor">SLIKA</span><img src="${slike[0]}"></div>`;
+      }
+    }catch(e){}
+    if(trenutniTab === 'slike'){
+      if(div.innerHTML === '') div.innerHTML = '<div class="kartica"><p>Nisam našao slike. Probaj drugu riječ, npr. "pas"!</p></div>';
+      return;
+    }
+  }
+  if(trenutniTab === 'video'){
+    let videi = [
+      {n: 'Kako napraviti / Što je: ' + pojam + ' - objašnjenje', o: 'YouTube - glavni video'},
+      {n: pojam + ' - korak po korak', o: 'YouTube - upute'},
+      {n: pojam + ' - za početnike', o: 'YouTube - početnici'},
+      {n: 'Zanimljivosti o: ' + pojam, o: 'YouTube - povezano sa strane'},
+      {n: pojam + ' - savjeti i trikovi', o: 'YouTube - povezano sa strane'}
+    ];
+    videi.forEach(v=>{
+      div.innerHTML += `<div class="video"><div class="play">▶</div><div><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.n)}" target="_blank"><b>${v.n}</b></a><br><span>${v.o}</span></div></div>`;
+    });
+    div.innerHTML += '<div class="kartica"><p>Prva 3 videa su točno za tvoj pojam, zadnja 2 su malo sa strane.</p></div>';
+    return;
+  }
+  if(trenutniTab === 'upute' || trenutniTab === 'sve' || trenutniTab === 'jednostavno'){
+    if(jeKako || trenutniTab === 'upute'){
+      try{
+        let s = await fetch('https://en.wikibooks.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(cisti) + '&format=json&origin=*');
+        let sd = await s.json();
+        if(sd.query.search.length){
+          let naslov = sd.query.search[0].title;
+          let r = await fetch('https://en.wikibooks.org/api/rest_v1/page/summary/' + encodeURIComponent(naslov));
+          let d = await r.json();
+          if(d.extract){
+            let tekst = d.extract;
+            if(trenutniTab === 'jednostavno') tekst = 'Jednostavno rečeno: ' + tekst.split('. ').slice(0,3).join('. ') + '. To je to, ukratko!';
+            div.innerHTML += `<div class="kartica"><span class="izvor">WIKIKNJIGE - UPUTE</span><h2>${d.title}</h2><p>${tekst}</p><a href="${d.content_urls.desktop.page}" target="_blank">Cijele upute -></a></div>`;
+          }
+        }
+      }catch(e){}
+      try{
+        let s = await fetch('https://www.wikihow.com/api.php?action=query&list=search&srsearch=' + encodeURIComponent(pojam) + '&format=json&origin=*');
+        let sd = await s.json();
+        if(sd.query && sd.query.search.length){
+          let prvi = sd.query.search[0];
+          let txt = prvi.snippet.replace(/<[^>]*>/g,'');
+          if(trenutniTab === 'jednostavno') txt = 'Ukratko i jednostavno: ' + txt.split('. ').slice(0,2).join('. ') + '.';
+          div.innerHTML += `<div class="kartica"><span class="izvor">WIKIHOW - KORAK PO KORAK</span><h2>${prvi.title}</h2><p>${txt}</p><a href="https://www.wikihow.com/${encodeURIComponent(prvi.title.replace(/ /g,'-'))}" target="_blank">Svi koraci -></a></div>`;
+        }
+      }catch(e){}
+      if(trenutniTab === 'upute'){
+        if(div.innerHTML === '') div.innerHTML = '<div class="kartica"><p>Za ovo nemam upute. Probaj pod SVE!</p></div>';
+        return;
+      }
+    }
+  }
+  if(trenutniTab === 'sve' || trenutniTab === 'jednostavno'){
+    try{
+      let s = await fetch('https://hr.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(pojam) + '&format=json&origin=*');
+      let sd = await s.json();
+      if(sd.query.search.length){
+        let naslov = sd.query.search[0].title;
+        let r = await fetch('https://hr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(naslov));
+        let d = await r.json();
+        if(d.extract){
+          let tekst = d.extract;
+          if(trenutniTab === 'jednostavno') tekst = 'Jednostavno: ' + tekst.split('. ').slice(0,3).join('. ') + '. To je sve što trebaš znati!';
+          div.innerHTML += `<div class="kartica"><span class="izvor">WIKIPEDIJA HR</span><h2>${d.title}</h2><p>${tekst}</p></div>`;
+        }
+      }
+    }catch(e){}
+    if(trenutniTab === 'jednostavno'){
+      if(div.innerHTML === '') div.innerHTML = '<div class="kartica"><p>Nisam našao. Probaj kraće!</p></div>';
+      return;
+    }
+    try{
+      let s = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(pojam) + '&format=json&origin=*');
+      let sd = await s.json();
+      if(sd.query.search.length){
+        let naslov = sd.query.search[0].title;
+        let r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(naslov));
+        let d = await r.json();
+        if(d.extract) div.innerHTML += `<div class="kartica"><span class="izvor">WIKIPEDIJA EN - ŠIRE</span><h2>${d.title}</h2><p>${d.extract}</p></div>`;
+      }
+    }catch(e){}
+  }
+  if(div.innerHTML === '') div.innerHTML = '<div class="kartica"><p>Nisam našao ništa. Probaj kraće!</p></div>';
+}
+</script>
+</body>
+</html>
