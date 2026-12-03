@@ -34,12 +34,11 @@ main{max-width:1000px;margin:0 auto;padding:14px}
 .badge{display:inline-block;background:#eef2ff;color:#2563eb;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .hist{display:none;position:fixed;left:12px;top:70px;width:280px;max-width:90vw;background:#fff;border:1px solid #ddd;border-radius:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:10px}
 .hist-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee;cursor:pointer}
-.hist-item small{color:#888}
 .del{border:none;background:#fee2e2;border-radius:8px;padding:4px 8px;cursor:pointer}
 .simple{background:linear-gradient(135deg,#fff7ed,#ecfeff);border:2px dashed #f59e0b;border-radius:18px;padding:16px;text-align:center}
 .anim{font-size:64px;animation:bounce 1.2s infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.kid{font-size:17px;line-height:1.6}
+.kid{font-size:17px;line-height:1.6;text-align:left}
 .muted{color:#666;font-size:14px}
 .hidden{display:none}
 </style>
@@ -80,7 +79,7 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     <div class="card" style="text-align:center;padding:28px 16px">
       <div style="font-size:60px">🌟</div>
       <h1 style="margin:8px 0">Bok, ja sam Zura!</h1>
-      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('pas');return false">pas</a></p>
+      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('vrata');return false">vrata</a></p>
     </div>
     <div class="card"><b>Upute za uporabu</b><p class="muted">1. Napiši pitanje gore.<br>2. Odaberi Sve, Slike, Video ili Pojednostavljeno.<br>3. Zura je tvoj pomoćnik za brzo razumijevanje svega.</p></div>
   </div>
@@ -133,13 +132,19 @@ function showTab(tab){
 }
 function getType(query){
   let s=query.toLowerCase();
-  if(s.includes('što je')||s.includes('sto je')||s.includes('tko je')||s.includes('ko je')) return 'sto';
-  if(s.includes('kako')||s.includes('zašto')||s.includes('zasto')||s.includes('koliko')||s.includes('kolko')||s.includes('kada')||s.includes('gdje')||s.includes('gdi')||s.includes('čemu')) return 'kako';
+  if(/\b(što je|sto je|tko je|ko je|šta je|sta je)\b/.test(s)) return 'sto';
+  if(/\b(kako|zašto|zasto|koliko|kolko|kada|gdje|gdi|čemu|čime)\b/.test(s)) return 'kako';
   return 'oboje';
 }
+// POPRAVAK: samo cijele riječi se brišu, nikad slova unutar riječi
+// "što su vrata" -> "vrata", a ne "s su vrata"
 function cleanTopic(query){
-  return query.toLowerCase().replace(/što je|sto je|tko je|kako|zašto|zasto|koliko|kolko|kada|gdje|je|li|se|radi|to/g,'').trim()||query;
+  let s=query.toLowerCase().trim();
+  s=s.replace(/\b(što|sto|šta|sta|tko|ko|kako|zašto|zasto|koliko|kolko|kada|gdje|gdi|čemu|čime|su|je|li|se|radi|to)\b/gi,' ');
+  s=s.replace(/\s+/g,' ').trim();
+  return s||query;
 }
+function cap(str){ return str.charAt(0).toUpperCase()+str.slice(1); }
 async function search(){
   let query=qEl.value.trim(); if(!query) return;
   historyStack=historyStack.slice(0,histIndex+1); historyStack.push(query); histIndex=historyStack.length-1;
@@ -164,14 +169,19 @@ async function doSearch(query, push){
     images=pages.map(p=>p.imageinfo?p.imageinfo[0].url:null).filter(Boolean);
   }catch(e){}
   let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`,`https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600`,`https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600`,`https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600`];
-  while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]+'&q='+encodeURIComponent(topic));
-  let text=data&&data.extract?data.extract:`${query} je zanimljiva tema. Ovdje možeš brzo shvatiti osnovno: što je to, kako radi i zašto je važno.`;
-  currentData={query,topic,text,images, title:data&&data.title?data.title:query, thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
+  while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]);
+  // Glavni tekst = pravi tekst, bez izmišljenih rečenica
+  let text=(data&&data.extract)?data.extract:'';
+  // Naslov je SAMO tema, npr. "Vrata", ne "Što su vrata" i ne "S su vrata"
+  let title=cap(topic);
+  if(data&&data.title && data.title.toLowerCase()===topic.toLowerCase()) title=data.title;
+  currentData={query,topic,text,images,title, thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
   renderSve(); renderSlike(); renderVideo(); renderSimple();
 }
 function renderSve(){
   let type=getType(currentQuery);
-  document.getElementById('titleSve').textContent=currentQuery;
+  // Naslov u SVE je samo tema: "Vrata", "Burek"
+  document.getElementById('titleSve').textContent=currentData.title;
   document.getElementById('textTitle').textContent=currentData.title;
   document.getElementById('mainText').textContent=currentData.text;
   document.getElementById('boxImage').style.display=(type==='kako')?'none':'block';
@@ -187,22 +197,43 @@ function renderSve(){
   document.getElementById('simpleInSve').innerHTML=simpleHTML();
 }
 function renderSlike(){
-  document.getElementById('titleSlike').textContent='Slike: '+currentQuery;
-  document.getElementById('gallery').innerHTML=currentData.images.map((src,i)=>`<figure><img src="${src}" loading="lazy"><figcaption>${i===0?'⭐ Najbolja - ide i u Sve':'Slika'} • ${currentData.topic}</figcaption></figure>`).join('');
+  document.getElementById('titleSlike').textContent='Slike: '+currentData.title;
+  document.getElementById('gallery').innerHTML=currentData.images.map((src,i)=>`<figure><img src="${src}" loading="lazy"><figcaption>${i===0?'⭐ Najbolja - ide i u Sve':'Slika'} • ${currentData.title}</figcaption></figure>`).join('');
 }
 function renderVideo(){
-  document.getElementById('titleVideo').textContent='Video: '+currentQuery;
+  document.getElementById('titleVideo').textContent='Video: '+currentData.title;
   let enc=encodeURIComponent(currentQuery);
-  let vids=[{t:`${currentQuery} - objašnjenje`,s:'YouTube'},{t:`${currentQuery} - kako radi`,s:'YouTube'},{t:`${currentQuery} - dokumentarac`,s:'YouTube'}];
+  let vids=[{t:`${currentData.title} - objašnjenje`,s:'YouTube'},{t:`${currentData.title} - kako radi`,s:'YouTube'},{t:`${currentData.title} - dokumentarac`,s:'YouTube'}];
   document.getElementById('videoList').innerHTML=vids.map((v,i)=>`<a class="video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t)}" target="_blank"><img src="${currentData.images[i%currentData.images.length]}"><div><b>${i===0?'⭐ Najbolji - ide i u Sve<br>':''}${v.t}</b><div class="muted">${v.s}</div></div></a>`).join('')+`<div class="card"><b>Još videa:</b><div class="links"><a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a><a href="https://www.google.com/search?q=${enc}+video" target="_blank">Google Video <b>→</b></a><a href="https://duckduckgo.com/?q=${enc}&iax=videos&ia=videos" target="_blank">DuckDuckGo Video <b>→</b></a><a href="https://www.bing.com/videos/search?q=${enc}" target="_blank">Bing Video <b>→</b></a></div></div>`;
 }
+// POJEDNOSTAVLJENO: koristi PRAVI tekst, ne izmišljeni generički tekst
+// Uzima prve 2-3 prave rečenice i pojednostavljuje ih
+function simplifyText(fullText, topic){
+  if(!fullText) return cap(topic)+' je stvar koju svakodnevno koristiš i vidiš oko sebe.';
+  let sentences=fullText.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>10);
+  let picked=sentences.slice(0,3).join(' ');
+  // Pojednostavljivanje teških riječi, bez da se izgubi značenje
+  let replacements=[
+    [/predstavlja/gi,'je'],[/sastoji se od/gi,'ima'],[/namijenjen/gi,'napravljen za'],[/omogućuje/gi,'pomaže da'],[/koristi se/gi,'koristi se'],[/nalazi se/gi,'je'],[/smatra se/gi,'kažu da je']
+  ];
+  replacements.forEach(([re,rep])=>{ picked=picked.replace(re,rep); });
+  return picked;
+}
 function simpleHTML(){
-  let t=currentData.topic;
-  return `<div class="simple"><div class="anim">🧒✨🚀</div><h3 style="margin:6px 0">Pojednostavljeno - kao priča za djecu</h3><p class="kid">Zamisli da je <b>${t}</b> kao tvoj prijatelj iz crtića. 🎈<br><br>On živi u svom malom svijetu i svaki dan radi nešto zabavno. Kad ga upoznaš, prvo vidiš kako izgleda, onda shvatiš što radi i zašto je to važno.<br><br>Baš kao kad učiš novu igru - prvo je gledaš, pa probaš, pa ti postane lagana! 🌈</p></div>`;
+  let t=currentData.title;
+  let simple=simplifyText(currentData.text, currentData.topic);
+  let emoji='🧒';
+  let low=currentData.topic.toLowerCase();
+  if(low.includes('vrata')||low.includes('kuć')||low.includes('zgrad')) emoji='🚪';
+  else if(low.includes('burek')||low.includes('hrana')||low.includes('kruh')) emoji='🥐';
+  else if(low.includes('pas')||low.includes('mačk')||low.includes('životinj')) emoji='🐶';
+  else if(low.includes('avion')||low.includes('auto')||low.includes('vlak')) emoji='✈️';
+  else if(low.includes('sunce')||low.includes('mjesec')||low.includes('zvijezd')) emoji='🌞';
+  return `<div class="simple"><div class="anim">${emoji} ✨</div><h3 style="margin:6px 0">${t}</h3><p class="kid">${simple}</p><p class="kid">Znači, kad vidiš <b>${t.toLowerCase()}</b>, sad znaš što je i čemu služi. 😊</p></div>`;
 }
 function renderSimple(){
-  document.getElementById('titleSimple').textContent='Pojednostavljeno: '+currentQuery;
-  document.getElementById('simpleBox').innerHTML=simpleHTML()+`<div class="card"><p class="kid">${currentData.text.split('.').slice(0,2).join('.')}.</p></div>`;
+  document.getElementById('titleSimple').textContent=currentData.title;
+  document.getElementById('simpleBox').innerHTML=simpleHTML();
 }
 renderHist();
 </script>
