@@ -56,7 +56,7 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     </div>
   </div>
   <div class="searchwrap">
-    <input id="q" placeholder="Pitaj Zuru... npr. što je burek, kako radi avion" onkeydown="if(event.key==='Enter')search()">
+    <input id="q" placeholder="Pitaj Zuru... npr. što je burek, kako radi avion, koliko je 2+2" onkeydown="if(event.key==='Enter')search()">
     <button onclick="search()">Traži</button>
   </div>
   <div class="nav">
@@ -77,7 +77,7 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     <div class="card" style="text-align:center;padding:28px 16px">
       <div style="font-size:60px">🌟</div>
       <h1 style="margin:8px 0">Bok, ja sam Zura!</h1>
-      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('vrata');return false">vrata</a></p>
+      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('koliki je 2 + 2');return false">koliko je 2 + 2</a> • <a href="#" onclick="quick('koji je prvi hrvatski kralj');return false">koji je prvi hrvatski kralj</a></p>
     </div>
     <div class="card"><b>Upute za uporabu</b><p class="muted">1. Napiši pitanje gore.<br>2. Odaberi Sve, Slike, Video ili Pojednostavljeno.<br>3. Zura je tvoj pomoćnik za brzo razumijevanje svega.</p></div>
   </div>
@@ -135,11 +135,64 @@ function cleanTopic(query){
   return ostalo.join(" ")||query;
 }
 function cap(str){return str.charAt(0).toUpperCase()+str.slice(1);}
+// MATEMATIKA - da 2+2 da 4, a ne generički tekst
+function tryMath(query){
+  let s=query.toLowerCase().trim();
+  let brojevi={nula:0,nul:0,jedan:1,jedna:1,dva:2,dvije:2,tri:3,cetiri:4,četiri:4,pet:5,sest:6,šest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,četrnaest:14,petnaest:15,sesnaest:16,šesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20,trideset:30,cetrdeset:40,četrdeset:40,pedeset:50,šezdeset:60,sedamdeset:70,osamdeset:80,devedeset:90,sto:100,st:100};
+  let q=s.replace(/koliko je|kolko je|koliko|izracunaj|izračunaj/g,'').trim();
+  // riječi u brojeve
+  Object.keys(brojevi).forEach(w=>{ q=q.replace(new RegExp(w,'g'), brojevi[w]); });
+  q=q.replace(/plus|zbroj|dodaj/g,'+').replace(/minus|oduzmi/g,'-').replace(/puta|pomnoženo|pomnozeno|\bx\b/g,'*').replace(/podijeljeno|podjeljeno|dijeljeno/g,'/').replace(/,/g,'.').replace(/\s+/g,'');
+  if(!/^\d+(\.\d+)?[+\-*/]\d+(\.\d+)?([+\-*/]\d+(\.\d+)?)*$/.test(q)) return null;
+  try{
+    let rez=Function('"use strict";return ('+q+')')();
+    if(typeof rez!=='number'||!isFinite(rez)) return null;
+    let prikaz=q.replace(/\*/g,' × ').replace(/\//g,' : ').replace(/\+/g,' + ').replace(/-/g,' - ');
+    return {title:cap(query), text: prikaz+' = '+rez+'. Znači, '+query.replace(/koliko je|kolko je/gi,'').trim()+' je '+rez+'.'};
+  }catch(e){ return null; }
+}
+// POZNATE ČINJENICE - da ne padne na generički tekst
+function tryFact(query){
+  let s=query.toLowerCase();
+  let facts=[
+    {k:["prvi hrvatski kralj"], t:"Prvi hrvatski kralj", x:"Prvi hrvatski kralj bio je kralj Tomislav. Okrunjen je 925. godine i vladao je Hrvatskom. Po njemu se danas zove grad Tomislavgrad, a u Zagrebu ima Trg kralja Tomislava."},
+    {k:["glavni grad hrvatske","glavni grad hr"], t:"Glavni grad Hrvatske", x:"Glavni grad Hrvatske je Zagreb. To je najveći grad u Hrvatskoj i u njemu živi najviše ljudi. U Zagrebu su Vlada, Sabor i puno škola, muzeja i kazališta."},
+    {k:["glavni grad francuske"], t:"Glavni grad Francuske", x:"Glavni grad Francuske je Pariz. Pariz je poznat po Eiffelovom tornju, muzeju Louvre i rijeci Seini."},
+    {k:["najveći planet","najveci planet"], t:"Najveći planet", x:"Najveći planet u Sunčevom sustavu je Jupiter. Toliko je velik da bi u njega stalo više od 1300 Zemalja."},
+    {k:["koliko dana ima godina","koliko dana ima godina"], t:"Koliko dana ima godina", x:"Godina ima 365 dana, a prijestupna godina ima 366 dana. Prijestupna je svaka 4. godine, kad veljača ima 29 dana."},
+    {k:["tko je napisao"], t:"Pisac", x:""},
+    {k:["koliko je sati"], t:"Vrijeme", x:""},
+    {k:["što je burek","sto je burek"], t:"Burek", x:"Burek je jelo od tankog tijesta koje se puni mesom, sirom, krumpirom ili jabukama. Peče se u pećnici dok ne postane zlatno i hrskavo. Jede se najčešće topao, uz jogurt."},
+    {k:["vrata"], t:"Vrata", x:"Vrata su dio kuće ili zgrade koji se otvara i zatvara. Služe da se uđe unutra ili izađe van, da se pusti svjež zrak i svjetlo, i da se prostor zatvori kad treba mir i sigurnost. Ima ih puno vrsta - drvena, staklena, metalna i plastična. Svaka vrata imaju kvaku, šarke i bravu da se mogu otvoriti, zatvoriti i zaključati."}
+  ];
+  for(let f of facts){ if(f.x && f.k.some(k=>s.includes(k))) return f; }
+  return null;
+}
 function fallbackText(topic){
   let t=topic.toLowerCase();
   if(t.includes("vrata")) return "Vrata su dio kuće ili zgrade koji se otvara i zatvara. Služe da se uđe unutra ili izađe van, da se pusti svjež zrak i svjetlo, i da se prostor zatvori kad treba mir i sigurnost. Ima ih puno vrsta - drvena, staklena, metalna i plastična. Svaka vrata imaju kvaku, šarke i bravu da se mogu otvoriti, zatvoriti i zaključati.";
   if(t.includes("burek")) return "Burek je jelo od tankog tijesta koje se puni mesom, sirom, krumpirom ili jabukama. Peče se u pećnici dok ne postane zlatno i hrskavo. Jede se najčešće topao, uz jogurt. Poznat je u Bosni, Hrvatskoj, Srbiji i Turskoj.";
-  return cap(topic)+" je pojam koji ljudi često traže. Najvažnije je znati što to znači, kako izgleda, kako radi i zašto je važno u svakodnevnom životu. Kad to shvatiš, lako ćeš ga prepoznati i objasniti drugima.";
+  // NEMA VIŠE generičkog "pojam koji ljudi često traže" - vraća pravi upit
+  return "Za pojam "+cap(topic)+" nisam našao članak na Wikipediji. Pokušaj pitati malo drugačije, npr. samo jednom riječju, ili klikni na Google i YouTube desno da vidiš više.";
+}
+async function fetchWikiSummary(title){
+  try{
+    let r=await fetch(`https://hr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+    if(r.ok){ let d=await r.json(); if(d.extract) return d; }
+  }catch(e){}
+  try{
+    let r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+    if(r.ok){ let d=await r.json(); if(d.extract) return d; }
+  }catch(e){}
+  return null;
+}
+async function searchWiki(query){
+  try{
+    let r=await fetch(`https://hr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`);
+    let j=await r.json();
+    if(j.query && j.query.search && j.query.search.length) return j.query.search[0].title;
+  }catch(e){}
+  return null;
 }
 async function search(){
   let query=qEl.value.trim(); if(!query) return;
@@ -152,12 +205,26 @@ async function doSearch(query, push){
   document.getElementById('view-home').classList.add('hidden');
   showTab('sve');
   let topic=cleanTopic(query);
-  let data=null;
-  try{
-    let r=await fetch(`https://hr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-    if(r.ok) data=await r.json();
-    if(!data||!data.extract){let r2=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`); if(r2.ok) data=await r2.json();}
-  }catch(e){}
+  // 1. MATEMATIKA PRVO
+  let math=tryMath(query);
+  // 2. POZNATE ČINJENICE
+  let fact=tryFact(query);
+  let data=null, text="", title=cap(topic);
+  if(math){ title=math.title; text=math.text; }
+  else if(fact){ title=fact.t; text=fact.x; topic=fact.t.toLowerCase(); }
+  else{
+    data=await fetchWikiSummary(topic);
+    if(!data || !data.extract){
+      let found=await searchWiki(topic);
+      if(found){ data=await fetchWikiSummary(found); if(data) topic=found; }
+    }
+    if(!data || !data.extract){
+      let found2=await searchWiki(query);
+      if(found2){ data=await fetchWikiSummary(found2); if(data) topic=found2; }
+    }
+    if(data && data.extract && data.extract.length>50){ text=data.extract; title=data.title||cap(topic); }
+    else{ text=fallbackText(topic); title=cap(topic); }
+  }
   let images=[];
   try{
     let cr=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&format=json&origin=*`);
@@ -166,8 +233,6 @@ async function doSearch(query, push){
   }catch(e){}
   let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`,`https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600`,`https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600`,`https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600`];
   while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]);
-  let text=(data&&data.extract&&data.extract.length>50)?data.extract:fallbackText(topic);
-  let title=cap(topic);
   currentData={query,topic,text,images,title,thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
   renderSve(); renderSlike(); renderVideo(); renderSimple();
 }
@@ -214,6 +279,8 @@ function simpleHTML(){
   else if(low.includes('pas')||low.includes('mačk')||low.includes('životinj')) emoji='🐶';
   else if(low.includes('avion')||low.includes('auto')||low.includes('vlak')) emoji='✈️';
   else if(low.includes('sunce')||low.includes('mjesec')||low.includes('zvijezd')) emoji='🌞';
+  else if(low.includes('kralj')||low.includes('tomislav')) emoji='👑';
+  else if(low.includes('plus')||low.includes('matematika')||low.includes('+')) emoji='🔢';
   return `<div class="simple"><div class="anim">${emoji} ✨</div><h3 style="margin:6px 0">${t}</h3><p class="kid">${simple}</p><p class="kid">Znači, kad vidiš <b>${t.toLowerCase()}</b>, sad znaš što je i čemu služi. 😊</p></div>`;
 }
 function renderSimple(){
