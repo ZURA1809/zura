@@ -3,220 +3,208 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101426">
-<title>ZURA — pretraži jednostavnije</title>
+<title>ZURA</title>
 <style>
-/* DIZAJN OD GPT - ostavljen 1:1 jer ti se sviđa */
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--text:#f5f6fb;--muted:#aab4ca;--pink:#ff5da2;--pink-2:#ff83b8;--line:rgba(255,255,255,.09);--shadow:0 18px 55px rgba(0,0,0,.25)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:28px 18px 50px;background:radial-gradient(ellipse at 50% -15%,#27365d 0,var(--bg) 55%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-button,input{font:inherit}
-.shell{width:min(920px,100%);margin:0 auto}
-header{text-align:center;padding:34px 0 24px}
-.logo{margin:0;color:var(--pink);font-size:clamp(58px,12vw,88px);line-height:1;letter-spacing:-5px;font-weight:950;font-style:italic;text-shadow:0 8px 35px rgba(255,93,162,.15)}
-.tagline{color:var(--muted);margin:14px 0 0;font-size:16px}
-.search-wrap{display:flex;gap:8px;padding:8px;margin:12px auto 0;width:min(720px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
-.search-wrap:focus-within{border-color:rgba(255,93,162,.7)}
-#query{flex:1;min-width:0;padding:13px 14px;border:0;outline:0;color:var(--text);background:transparent;font-size:17px}
-#query::placeholder{color:#8490a9}
-.primary{border:0;border-radius:16px;padding:0 22px;color:white;background:linear-gradient(135deg,var(--pink),#e94791);font-weight:750;cursor:pointer}
-.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:20px 0 0}
-.tab{border:1px solid var(--line);background:rgba(21,29,50,.9);color:var(--muted);padding:10px 17px;border-radius:999px;font-weight:750;cursor:pointer}
-.tab[aria-pressed="true"]{color:white;background:var(--pink);border-color:var(--pink)}
-.hint{color:#8490a9;font-size:13px;text-align:center;margin:14px 0 0}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 13px}
-.toolbar h2{font-size:16px;margin:0;color:var(--muted);font-weight:650}
-.quiet{border:0;background:transparent;color:var(--pink-2);cursor:pointer;padding:6px;font-size:13px}
-#status{color:var(--muted);text-align:center;padding:28px 14px}
-.hidden{display:none!important}
-.results{display:grid;gap:14px}
-.card{background:linear-gradient(145deg,rgba(27,38,64,.98),rgba(21,29,50,.98));border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
-.card h3{margin:0 0 9px;color:var(--pink-2);font-size:19px}
-.card p{margin:0;color:#d5dbea;line-height:1.7}
-.source{display:inline-block;margin-top:12px;color:var(--pink-2);font-size:13px;text-decoration:none;font-weight:700}
-.image-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
-.image-item img{display:block;width:100%;height:150px;object-fit:cover;border-radius:12px;background:#0b1020;margin-bottom:7px}
-.license{display:block;color:#8f9bb4;font-size:11px;margin-top:4px}
-.link-list{display:grid;gap:10px}
-.link-card{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text)}
-.play{width:54px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(255,93,162,.16);color:var(--pink-2);font-size:20px}
-.history{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.history button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 11px;border-radius:999px;cursor:pointer}
-footer{color:#77839d;font-size:12px;text-align:center;margin:38px auto 0;line-height:1.6;max-width:680px}
-@media(max-width:560px){body{padding:15px 13px 36px}.search-wrap{flex-direction:column;border-radius:19px}.primary{min-height:48px}}
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+body{margin:0;background:#f6f7fb;color:#111}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 14px;z-index:10}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}
+.logo span{color:#2563eb}
+.iconbtn{border:1px solid #ddd;background:#fff;border-radius:999px;width:38px;height:38px;cursor:pointer;font-size:18px}
+.searchwrap{display:flex;gap:8px;margin-top:10px}
+.searchwrap input{flex:1;padding:13px 14px;border:2px solid #111;border-radius:999px;font-size:16px;outline:none}
+.searchwrap button{padding:13px 18px;border:none;background:#111;color:#fff;border-radius:999px;font-weight:700;cursor:pointer}
+.nav{display:flex;gap:6px;margin-top:10px;overflow:auto}
+.nav button{border:1px solid #ddd;background:#fff;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.nav button.active{background:#111;color:#fff}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 320px;gap:12px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card img{width:100%;border-radius:12px;object-fit:cover;max-height:320px}
+.links a{display:flex;justify-content:space-between;text-decoration:none;color:#111;border:1px solid #eee;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-weight:600}
+.links a b{color:#2563eb}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gallery figure{margin:0;background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden}
+.gallery img{width:100%;height:140px;object-fit:cover;display:block}
+.gallery figcaption{padding:8px;font-size:13px}
+.video{display:flex;gap:10px;background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:10px;text-decoration:none;color:#111}
+.video img{width:150px;height:90px;object-fit:cover;border-radius:10px}
+.badge{display:inline-block;background:#eef2ff;color:#2563eb;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.hist{display:none;position:fixed;left:12px;top:70px;width:280px;max-width:90vw;background:#fff;border:1px solid #ddd;border-radius:14px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:10px}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee;cursor:pointer}
+.hist-item small{color:#888}
+.del{border:none;background:#fee2e2;border-radius:8px;padding:4px 8px;cursor:pointer}
+.simple{background:linear-gradient(135deg,#fff7ed,#ecfeff);border:2px dashed #f59e0b;border-radius:18px;padding:16px;text-align:center}
+.anim{font-size:64px;animation:bounce 1.2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.kid{font-size:17px;line-height:1.6}
+.muted{color:#666;font-size:14px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<main class="shell">
 <header>
-<h1 class="logo">ZURA</h1>
-<p class="tagline">Sve što tražiš. Na jednom mjestu.</p>
-<form class="search-wrap" id="searchForm">
-<input id="query" type="search" placeholder="Što želiš pronaći?" autocomplete="off">
-<button class="primary" type="submit">Pretraži ZURU</button>
-</form>
-<nav class="tabs">
-<button class="tab" data-tab="sve" aria-pressed="true">SVE</button>
-<button class="tab" data-tab="slike" aria-pressed="false">SLIKE</button>
-<button class="tab" data-tab="video" aria-pressed="false">VIDEI</button>
-<button class="tab" data-tab="upute" aria-pressed="false">UPUTE</button>
-<button class="tab" data-tab="jednostavno" aria-pressed="false">POJEDNOSTAVI</button>
-</nav>
-<p class="hint">Primjer: sto je burek, torta, nogomet, kako nastaje duga…</p>
+  <div class="top">
+    <button class="iconbtn" onclick="toggleHist()" title="Povijest">☰</button>
+    <div class="logo">ZU<span>RA</span></div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" onclick="goBack()">←</button>
+      <button class="iconbtn" onclick="goForward()">→</button>
+      <button class="iconbtn" onclick="goHome()">⌂</button>
+      <button class="iconbtn" onclick="showTab('upute')">?</button>
+    </div>
+  </div>
+  <div class="searchwrap">
+    <input id="q" placeholder="Pitaj Zuru... npr. što je burek, kako radi avion" onkeydown="if(event.key==='Enter')search()">
+    <button onclick="search()">Traži</button>
+  </div>
+  <div class="nav">
+    <button data-tab="sve" class="active" onclick="showTab('sve')">Sve</button>
+    <button data-tab="slike" onclick="showTab('slike')">Slike</button>
+    <button data-tab="video" onclick="showTab('video')">Video</button>
+    <button data-tab="upute" onclick="showTab('upute')">Upute</button>
+    <button data-tab="pojednostavljeno" onclick="showTab('pojednostavljeno')">Pojednostavljeno</button>
+  </div>
 </header>
-<section id="historySection" class="hidden"><div class="toolbar"><h2>Nedavna pretraživanja</h2><button class="quiet" id="clearHistory" type="button">Obriši povijest</button></div><div class="history" id="history"></div></section>
-<section><div class="toolbar"><h2 id="resultTitle">Istraži nešto novo</h2></div><div id="status">Upiši pojam i odaberi kategoriju.</div><div id="results" class="results"></div></section>
-<footer>ZURA okuplja rezultate iz vanjskih izvora.</footer>
+
+<div class="hist" id="histBox">
+  <b>Povijest pretraživanja</b>
+  <div id="histList"></div>
+  <button onclick="clearHist()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer">Očisti sve</button>
+</div>
+
+<main>
+  <div id="view-home">
+    <div class="card" style="text-align:center;padding:28px 16px">
+      <div style="font-size:60px">🌟</div>
+      <h1 style="margin:8px 0">Bok, ja sam Zura!</h1>
+      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('pas');return false">pas</a></p>
+    </div>
+    <div class="card"><b>Upute za uporabu</b><p class="muted">1. Napiši pitanje gore.<br>2. Odaberi Sve, Slike, Video ili Pojednostavljeno.<br>3. Zura je tvoj pomoćnik za brzo razumijevanje svega.</p></div>
+  </div>
+
+  <div id="view-sve" class="hidden">
+    <h2 id="titleSve"></h2>
+    <div class="grid2">
+      <div class="card"><span class="badge">Objašnjenje</span><h3 id="textTitle"></h3><p id="mainText"></p></div>
+      <div id="rightCol">
+        <div class="card" id="boxImage"><span class="badge">Slika</span><div style="height:8px"></div><img id="bestImg"><p id="imgCap" class="muted"></p></div>
+        <div class="card" id="boxLinks"><span class="badge">Poveznice, videi</span><div class="links" style="margin-top:10px" id="linksBox"></div></div>
+      </div>
+    </div>
+    <div id="simpleInSve"></div>
+  </div>
+
+  <div id="view-slike" class="hidden"><h2 id="titleSlike"></h2><div class="gallery" id="gallery"></div></div>
+
+  <div id="view-video" class="hidden"><h2 id="titleVideo"></h2><div id="videoList"></div></div>
+
+  <div id="view-upute" class="hidden">
+    <div class="card"><h2>Upute za uporabu</h2><p><b>1.</b> Napiši što te zanima.<br><b>2.</b> Pod <b>Sve</b> dobiješ najbolje od svega.<br><b>3.</b> Pod <b>Slike</b> dobiješ puno slika. Pod <b>Video</b> puno videa. Pod <b>Pojednostavljeno</b> priču za djecu.</p><p><b>Zura je</b> tvoj prijatelj koji ti sve objasni brzo i jednostavno, bez kompliciranja.</p></div>
+  </div>
+
+  <div id="view-pojednostavljeno" class="hidden"><h2 id="titleSimple"></h2><div id="simpleBox"></div></div>
 </main>
+
 <script>
-(()=>{
-const $=s=>document.querySelector(s);
-const form=$("#searchForm"), input=$("#query"), results=$("#results"), status=$("#status"), resultTitle=$("#resultTitle");
-const tabs=[...document.querySelectorAll(".tab")];
-const historySection=$("#historySection"), historyEl=$("#history"), clearBtn=$("#clearHistory");
-let activeTab="sve", lastQuery="";
-
-function el(t,c,txt){const n=document.createElement(t); if(c)n.className=c; if(txt!==undefined)n.textContent=txt; return n;}
-function link(url,label){const a=el("a","source",label); a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; return a;}
-function card(title,desc,url,label="Otvori izvor"){const b=el("article","card"); b.append(el("h3","",title)); if(desc)b.append(el("p","",desc)); if(url)b.append(link(url,label)); return b;}
-
-// NAŠ cleanQuery - radi i bez kvačica, i sa kvačicama
-function cleanQuery(v){
-  let q=v.trim().toLowerCase();
-  // makni sve varijante pitanja
-  q=q.replace(/^(molim te\s+)?(što je|sto je|šta je|sta je|što su|sto su|tko je|ko je|tko su|kako|zašto|zasto|gdje|gde|kada|kad|što|sto|šta|sta|čemu|ćemu|čime)\s+/,"");
-  q=q.replace(/[?!]+$/g,"").trim();
-  // makni "je" ako je ostalo na početku
-  q=q.replace(/^je\s+/,"");
-  return q || v.trim().toLowerCase();
+let historyStack=[], histIndex=-1, historyList=JSON.parse(localStorage.getItem('zura_hist')||'[]'), currentQuery='', currentData=null;
+let qEl=document.getElementById('q');
+function toggleHist(){let b=document.getElementById('histBox'); b.style.display=b.style.display==='block'?'none':'block'; renderHist();}
+function renderHist(){
+  let l=document.getElementById('histList');
+  l.innerHTML=historyList.length?historyList.map((h,i)=>`<div class="hist-item"><span onclick="quick('${h.replace(/'/g,"")}')">${h}</span><button class="del" onclick="delHist(${i})">BRIŠI</button></div>`).join(''):'<p class="muted">Nema povijesti.</p>';
 }
-
-async function fetchJson(url){
-  const r=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!r.ok) throw new Error("err");
-  return r.json();
+function delHist(i){historyList.splice(i,1); localStorage.setItem('zura_hist',JSON.stringify(historyList)); renderHist();}
+function clearHist(){historyList=[]; localStorage.setItem('zura_hist','[]'); renderHist();}
+function quick(t){qEl.value=t; search();}
+function goHome(){document.getElementById('view-home').classList.remove('hidden'); ['sve','slike','video','upute','pojednostavljeno'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden'));}
+function goBack(){if(histIndex>0){histIndex--; qEl.value=historyStack[histIndex]; doSearch(historyStack[histIndex],false);}}
+function goForward(){if(histIndex<historyStack.length-1){histIndex++; qEl.value=historyStack[histIndex]; doSearch(historyStack[histIndex],false);}}
+function showTab(tab){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  ['home','sve','slike','video','upute','pojednostavljeno'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden'));
+  document.getElementById('view-'+tab).classList.remove('hidden');
+  if(tab==='sve'&&currentData) renderSve();
+  if(tab==='slike'&&currentData) renderSlike();
+  if(tab==='video'&&currentData) renderVideo();
+  if(tab==='pojednostavljeno'&&currentData) renderSimple();
 }
-
-// NAŠA logika za Wikipediju - koristi opensearch, on daje TOČAN naslov prvi, ne atletski savez!
-async function getWiki(query){
+function getType(query){
+  let s=query.toLowerCase();
+  if(s.includes('što je')||s.includes('sto je')||s.includes('tko je')||s.includes('ko je')) return 'sto';
+  if(s.includes('kako')||s.includes('zašto')||s.includes('zasto')||s.includes('koliko')||s.includes('kolko')||s.includes('kada')||s.includes('gdje')||s.includes('gdi')||s.includes('čemu')) return 'kako';
+  return 'oboje';
+}
+function cleanTopic(query){
+  return query.toLowerCase().replace(/što je|sto je|tko je|kako|zašto|zasto|koliko|kolko|kada|gdje|je|li|se|radi|to/g,'').trim()||query;
+}
+async function search(){
+  let query=qEl.value.trim(); if(!query) return;
+  historyStack=historyStack.slice(0,histIndex+1); historyStack.push(query); histIndex=historyStack.length-1;
+  if(!historyList.includes(query)){historyList.unshift(query); localStorage.setItem('zura_hist',JSON.stringify(historyList));}
+  doSearch(query,true);
+}
+async function doSearch(query, push){
+  currentQuery=query;
+  document.getElementById('view-home').classList.add('hidden');
+  showTab('sve');
+  let topic=cleanTopic(query);
+  let data=null;
   try{
-    const searchUrl="https://hr.wikipedia.org/w/api.php?action=opensearch&search="+encodeURIComponent(query)+"&limit=5&namespace=0&format=json&origin=*";
-    const data=await fetchJson(searchUrl);
-    const titles=data[1]||[];
-    if(!titles.length) return null;
-    // uzmi prvi naslov koji stvarno sliči pojmu
-    let title=titles[0];
-    // ako postoji točno poklapanje, uzmi njega
-    const exact=titles.find(t=>t.toLowerCase()===query.toLowerCase());
-    if(exact) title=exact;
-    const sumUrl="https://hr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title);
-    const d=await fetchJson(sumUrl);
-    if(!d.extract) return null;
-    return {title:d.title||title, text:d.extract, url:d.content_urls?.desktop?.page||"https://hr.wikipedia.org/wiki/"+encodeURIComponent(title.replace(/ /g,"_")), image:d.thumbnail?.source||d.originalimage?.source||null};
-  }catch{ return null; }
-}
-
-async function getImages(query){
+    let r=await fetch(`https://hr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+    if(r.ok) data=await r.json();
+    if(!data||!data.extract){let r2=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`); if(r2.ok) data=await r2.json();}
+  }catch(e){}
+  let images=[];
   try{
-    const url="https://api.openverse.org/v1/images/?q="+encodeURIComponent(query)+"&page_size=8";
-    const data=await fetchJson(url);
-    return (data.results||[]).map(i=>({image:i.thumbnail||i.url, page:i.foreign_landing_url||i.url, title:i.title||"Slika", creator:i.creator||"Autor nije naveden", license:i.license||"", licenseUrl:i.license_url||""})).filter(i=>i.image&&i.page);
-  }catch{ return []; }
+    let cr=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&format=json&origin=*`);
+    let cj=await cr.json(); let pages=cj.query?Object.values(cj.query.pages):[];
+    images=pages.map(p=>p.imageinfo?p.imageinfo[0].url:null).filter(Boolean);
+  }catch(e){}
+  let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`,`https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600`,`https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600`,`https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600`];
+  while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]+'&q='+encodeURIComponent(topic));
+  let text=data&&data.extract?data.extract:`${query} je zanimljiva tema. Ovdje možeš brzo shvatiti osnovno: što je to, kako radi i zašto je važno.`;
+  currentData={query,topic,text,images, title:data&&data.title?data.title:query, thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
+  renderSve(); renderSlike(); renderVideo(); renderSimple();
 }
-
-function addImages(items){
-  if(!items.length){ results.append(card("Nema slika","Pokušaj s drugim pojmom.")); return; }
-  const box=el("article","card"); box.append(el("h3","","Pronađene slike"));
-  const grid=el("div","image-grid");
-  items.forEach(item=>{
-    const w=el("div","image-item");
-    const a=link(item.page,""); a.className="";
-    const img=document.createElement("img"); img.src=item.image; img.alt=item.title; img.loading="lazy"; img.referrerPolicy="no-referrer";
-    img.onerror=()=>w.remove();
-    a.append(img); w.append(a); w.append(link(item.page,item.title));
-    w.append(el("small","license",item.creator+" · "+item.license));
-    grid.append(w);
-  });
-  box.append(grid); results.append(box);
+function renderSve(){
+  let type=getType(currentQuery);
+  document.getElementById('titleSve').textContent=currentQuery;
+  document.getElementById('textTitle').textContent=currentData.title;
+  document.getElementById('mainText').textContent=currentData.text;
+  document.getElementById('boxImage').style.display=(type==='kako')?'none':'block';
+  document.getElementById('boxLinks').style.display=(type==='sto')?'none':'block';
+  document.getElementById('bestImg').src=currentData.thumb;
+  document.getElementById('imgCap').textContent=currentData.title;
+  let enc=encodeURIComponent(currentQuery);
+  document.getElementById('linksBox').innerHTML=`
+    <a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a>
+    <a href="https://www.google.com/search?q=${enc}" target="_blank">Google <b>→</b></a>
+    <a href="https://duckduckgo.com/?q=${enc}" target="_blank">DuckDuckGo <b>→</b></a>
+    <a href="https://www.bing.com/search?q=${enc}" target="_blank">Bing <b>→</b></a>`;
+  document.getElementById('simpleInSve').innerHTML=simpleHTML();
 }
-
-function addVideos(q){
-  const box=el("article","card"); box.append(el("h3","","Videozapisi na YouTubeu"));
-  const list=el("div","link-list");
-  [["Najrelevantniji videozapisi",q],["Objašnjenja i vodiči",q+" objašnjenje"],["Za početnike",q+" za početnike"]].forEach(([t,term])=>{
-    const a=link("https://www.youtube.com/results?search_query="+encodeURIComponent(term),""); a.className="link-card";
-    a.append(el("span","play","▶"));
-    const d=el("div"); d.append(el("h3","",t)); d.append(el("p","", "Otvori na YouTubeu")); a.append(d); list.append(a);
-  });
-  box.append(list); results.append(box);
+function renderSlike(){
+  document.getElementById('titleSlike').textContent='Slike: '+currentQuery;
+  document.getElementById('gallery').innerHTML=currentData.images.map((src,i)=>`<figure><img src="${src}" loading="lazy"><figcaption>${i===0?'⭐ Najbolja - ide i u Sve':'Slika'} • ${currentData.topic}</figcaption></figure>`).join('');
 }
-
-function addWeb(q){
-  const box=el("article","card"); box.append(el("h3","","Istraži i druge izvore"));
-  const list=el("div","link-list");
-  [["Google","https://www.google.com/search?q="],["Bing","https://www.bing.com/search?q="],["DuckDuckGo","https://duckduckgo.com/?q="]].forEach(([n,u])=>{
-    const a=link(u+encodeURIComponent(q),n+" — pretraži pojam"); a.style.display="block"; list.append(a);
-  });
-  box.append(list); results.append(box);
+function renderVideo(){
+  document.getElementById('titleVideo').textContent='Video: '+currentQuery;
+  let enc=encodeURIComponent(currentQuery);
+  let vids=[{t:`${currentQuery} - objašnjenje`,s:'YouTube'},{t:`${currentQuery} - kako radi`,s:'YouTube'},{t:`${currentQuery} - dokumentarac`,s:'YouTube'}];
+  document.getElementById('videoList').innerHTML=vids.map((v,i)=>`<a class="video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t)}" target="_blank"><img src="${currentData.images[i%currentData.images.length]}"><div><b>${i===0?'⭐ Najbolji - ide i u Sve<br>':''}${v.t}</b><div class="muted">${v.s}</div></div></a>`).join('')+`<div class="card"><b>Još videa:</b><div class="links"><a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a><a href="https://www.google.com/search?q=${enc}+video" target="_blank">Google Video <b>→</b></a><a href="https://duckduckgo.com/?q=${enc}&iax=videos&ia=videos" target="_blank">DuckDuckGo Video <b>→</b></a><a href="https://www.bing.com/videos/search?q=${enc}" target="_blank">Bing Video <b>→</b></a></div></div>`;
 }
-
-function simplify(t){ const s=t.replace(/\s+/g," ").trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t]; return s.slice(0,3).join(" ").trim(); }
-
-// NAŠE posebne kartice - torta, burek, nogomet
-function addSpecial(term){
-  const low=term.toLowerCase();
-  if(low.includes("torta")){
-    results.append(card("🍰 Recept za čokoladnu tortu","Sastojci: 200g čokolade, 200g maslaca, 4 jaja, 150g šećera, 120g brašna. Koraci: 1) Otopi čokoladu i maslac. 2) Umuti jaja i šećer. 3) Pomiješaj sve, dodaj brašno. 4) Peci 25 min na 180°C. 5) Ohladi i ukrasi!"));
-  }
-  if(low.includes("burek")){
-    results.append(card("🥐 Što je burek?","Burek je pita od tankog vučenog tijesta. Punjenje može biti meso, sir, krumpir ili špinat. Najpoznatiji je u Bosni i Hrvatskoj, a jede se najčešće uz jogurt. Pravi burek je samo s mesom - sve ostalo je sirnica, krumpiruša..."));
-  }
-  if(low.includes("nogomet")||low.includes("fudbal")){
-    results.append(card("⚽ Nogomet","Nogomet je najpopularniji sport na svijetu. Igraju dvije momčadi po 11 igrača, cilj je dati više golova od protivnika. Utakmica traje 90 minuta. Najveće natjecanje je Svjetsko prvenstvo."));
-  }
+function simpleHTML(){
+  let t=currentData.topic;
+  return `<div class="simple"><div class="anim">🧒✨🚀</div><h3 style="margin:6px 0">Pojednostavljeno - kao priča za djecu</h3><p class="kid">Zamisli da je <b>${t}</b> kao tvoj prijatelj iz crtića. 🎈<br><br>On živi u svom malom svijetu i svaki dan radi nešto zabavno. Kad ga upoznaš, prvo vidiš kako izgleda, onda shvatiš što radi i zašto je to važno.<br><br>Baš kao kad učiš novu igru - prvo je gledaš, pa probaš, pa ti postane lagana! 🌈</p></div>`;
 }
-
-async function runSearch(raw){
-  const query=raw.trim(); if(!query){ status.textContent="Upiši pojam."; return; }
-  lastQuery=query; const term=cleanQuery(query);
-  results.innerHTML=""; status.textContent="Pretražujem..."; resultTitle.textContent="Rezultati za: "+query;
-  saveHistory(query);
-  // ako je nogomet, slike traži baš za nogomet
-  let imgQuery=term;
-  if(term.includes("nogomet")||term.includes("fudbal")) imgQuery="nogomet";
-  if(activeTab==="video"){ addVideos(term); status.textContent=""; return; }
-  if(activeTab==="slike"){ const imgs=await getImages(imgQuery); addImages(imgs); status.textContent=""; return; }
-  // SVE / UPUTE / POJEDNOSTAVI
-  const wiki=await getWiki(term);
-  const imgs = activeTab==="sve" ? await getImages(imgQuery) : [];
-  if(activeTab==="sve"){
-    addSpecial(term);
-    if(imgs.length) addImages(imgs.slice(0,4));
-    if(wiki) results.append(card(wiki.title,wiki.text,wiki.url,"Pročitaj više na Wikipediji"));
-    addVideos(term); addWeb(term);
-  } else if(activeTab==="upute"){
-    if(wiki){
-      if(wiki.image){ const c=el("article","card"); const img=document.createElement("img"); img.src=wiki.image; img.alt=wiki.title; img.style.cssText="width:100%;max-height:260px;object-fit:cover;border-radius:13px;margin-bottom:12px"; c.append(img); c.append(el("h3","",wiki.title)); c.append(el("p","",wiki.text)); c.append(link(wiki.url,"Otvori izvor")); results.append(c); }
-      else results.append(card(wiki.title,wiki.text,wiki.url));
-    }
-    addWeb(term+" upute");
-  } else if(activeTab==="jednostavno"){
-    if(wiki) results.append(card("Jednostavno: "+wiki.title,simplify(wiki.text),wiki.url,"Pročitaj cijeli izvor"));
-    else results.append(card("Nisam našao sažetak","Pokušaj s drugim pojmom."));
-    addWeb(term);
-  }
-  if(!results.children.length) results.append(card("Nema rezultata","Pokušaj s drugim pojmom."));
-  status.textContent="";
+function renderSimple(){
+  document.getElementById('titleSimple').textContent='Pojednostavljeno: '+currentQuery;
+  document.getElementById('simpleBox').innerHTML=simpleHTML()+`<div class="card"><p class="kid">${currentData.text.split('.').slice(0,2).join('.')}.</p></div>`;
 }
-
-function getHistory(){ try{ const d=JSON.parse(localStorage.getItem("zura-history")||"[]"); return Array.isArray(d)?d.filter(x=>typeof x==="string").slice(0,6):[]; }catch{ return []; } }
-function saveHistory(q){ try{ const items=[q,...getHistory().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,6); localStorage.setItem("zura-history",JSON.stringify(items)); renderHistory(); }catch{} }
-function renderHistory(){ const items=getHistory(); historySection.classList.toggle("hidden",items.length===0); historyEl.innerHTML=""; items.forEach(item=>{ const b=el("button","",item); b.type="button"; b.onclick=()=>{ input.value=item; runSearch(item); }; historyEl.append(b); }); }
-form.addEventListener("submit",e=>{ e.preventDefault(); runSearch(input.value); });
-tabs.forEach(btn=>{ btn.addEventListener("click",()=>{ activeTab=btn.dataset.tab; tabs.forEach(t=>t.setAttribute("aria-pressed",String(t===btn))); if(lastQuery) runSearch(lastQuery); }); });
-clearBtn.addEventListener("click",()=>{ try{ localStorage.removeItem("zura-history"); }catch{} renderHistory(); });
-renderHistory();
-})();
+renderHist();
 </script>
 </body>
 </html>
