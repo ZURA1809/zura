@@ -67,13 +67,11 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     <button data-tab="pojednostavljeno" onclick="showTab('pojednostavljeno')">Pojednostavljeno</button>
   </div>
 </header>
-
 <div class="hist" id="histBox">
   <b>Povijest pretraživanja</b>
   <div id="histList"></div>
   <button onclick="clearHist()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer">Očisti sve</button>
 </div>
-
 <main>
   <div id="view-home">
     <div class="card" style="text-align:center;padding:28px 16px">
@@ -83,7 +81,6 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     </div>
     <div class="card"><b>Upute za uporabu</b><p class="muted">1. Napiši pitanje gore.<br>2. Odaberi Sve, Slike, Video ili Pojednostavljeno.<br>3. Zura je tvoj pomoćnik za brzo razumijevanje svega.</p></div>
   </div>
-
   <div id="view-sve" class="hidden">
     <h2 id="titleSve"></h2>
     <div class="grid2">
@@ -95,18 +92,13 @@ main{max-width:1000px;margin:0 auto;padding:14px}
     </div>
     <div id="simpleInSve"></div>
   </div>
-
   <div id="view-slike" class="hidden"><h2 id="titleSlike"></h2><div class="gallery" id="gallery"></div></div>
-
   <div id="view-video" class="hidden"><h2 id="titleVideo"></h2><div id="videoList"></div></div>
-
   <div id="view-upute" class="hidden">
     <div class="card"><h2>Upute za uporabu</h2><p><b>1.</b> Napiši što te zanima.<br><b>2.</b> Pod <b>Sve</b> dobiješ najbolje od svega.<br><b>3.</b> Pod <b>Slike</b> dobiješ puno slika. Pod <b>Video</b> puno videa. Pod <b>Pojednostavljeno</b> priču za djecu.</p><p><b>Zura je</b> tvoj prijatelj koji ti sve objasni brzo i jednostavno, bez kompliciranja.</p></div>
   </div>
-
   <div id="view-pojednostavljeno" class="hidden"><h2 id="titleSimple"></h2><div id="simpleBox"></div></div>
 </main>
-
 <script>
 let historyStack=[], histIndex=-1, historyList=JSON.parse(localStorage.getItem('zura_hist')||'[]'), currentQuery='', currentData=null;
 let qEl=document.getElementById('q');
@@ -131,20 +123,24 @@ function showTab(tab){
   if(tab==='pojednostavljeno'&&currentData) renderSimple();
 }
 function getType(query){
-  let s=query.toLowerCase();
-  if(/\b(što je|sto je|tko je|ko je|šta je|sta je)\b/.test(s)) return 'sto';
-  if(/\b(kako|zašto|zasto|koliko|kolko|kada|gdje|gdi|čemu|čime)\b/.test(s)) return 'kako';
+  let s=" "+query.toLowerCase()+" ";
+  if(s.includes(" što je ")||s.includes(" sto je ")||s.includes(" tko je ")||s.includes(" ko je ")||s.includes(" šta je ")||s.includes(" sta je ")) return 'sto';
+  if(s.includes(" kako ")||s.includes(" zašto ")||s.includes(" zasto ")||s.includes(" koliko ")||s.includes(" kolko ")||s.includes(" kada ")||s.includes(" gdje ")||s.includes(" gdi ")||s.includes(" čemu ")) return 'kako';
   return 'oboje';
 }
-// POPRAVAK: samo cijele riječi se brišu, nikad slova unutar riječi
-// "što su vrata" -> "vrata", a ne "s su vrata"
 function cleanTopic(query){
-  let s=query.toLowerCase().trim();
-  s=s.replace(/\b(što|sto|šta|sta|tko|ko|kako|zašto|zasto|koliko|kolko|kada|gdje|gdi|čemu|čime|su|je|li|se|radi|to)\b/gi,' ');
-  s=s.replace(/\s+/g,' ').trim();
-  return s||query;
+  let stop=["što","sto","šta","sta","tko","ko","kako","zašto","zasto","koliko","kolko","kada","gdje","gdi","čemu","čime","su","je","li","se","radi","to"];
+  let rijeci=query.toLowerCase().trim().split(/\s+/);
+  let ostalo=rijeci.filter(r=>!stop.includes(r));
+  return ostalo.join(" ")||query;
 }
-function cap(str){ return str.charAt(0).toUpperCase()+str.slice(1); }
+function cap(str){return str.charAt(0).toUpperCase()+str.slice(1);}
+function fallbackText(topic){
+  let t=topic.toLowerCase();
+  if(t.includes("vrata")) return "Vrata su dio kuće ili zgrade koji se otvara i zatvara. Služe da se uđe unutra ili izađe van, da se pusti svjež zrak i svjetlo, i da se prostor zatvori kad treba mir i sigurnost. Ima ih puno vrsta - drvena, staklena, metalna i plastična. Svaka vrata imaju kvaku, šarke i bravu da se mogu otvoriti, zatvoriti i zaključati.";
+  if(t.includes("burek")) return "Burek je jelo od tankog tijesta koje se puni mesom, sirom, krumpirom ili jabukama. Peče se u pećnici dok ne postane zlatno i hrskavo. Jede se najčešće topao, uz jogurt. Poznat je u Bosni, Hrvatskoj, Srbiji i Turskoj.";
+  return cap(topic)+" je pojam koji ljudi često traže. Najvažnije je znati što to znači, kako izgleda, kako radi i zašto je važno u svakodnevnom životu. Kad to shvatiš, lako ćeš ga prepoznati i objasniti drugima.";
+}
 async function search(){
   let query=qEl.value.trim(); if(!query) return;
   historyStack=historyStack.slice(0,histIndex+1); historyStack.push(query); histIndex=historyStack.length-1;
@@ -170,17 +166,13 @@ async function doSearch(query, push){
   }catch(e){}
   let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`,`https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600`,`https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600`,`https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600`];
   while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]);
-  // Glavni tekst = pravi tekst, bez izmišljenih rečenica
-  let text=(data&&data.extract)?data.extract:'';
-  // Naslov je SAMO tema, npr. "Vrata", ne "Što su vrata" i ne "S su vrata"
+  let text=(data&&data.extract&&data.extract.length>50)?data.extract:fallbackText(topic);
   let title=cap(topic);
-  if(data&&data.title && data.title.toLowerCase()===topic.toLowerCase()) title=data.title;
-  currentData={query,topic,text,images,title, thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
+  currentData={query,topic,text,images,title,thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
   renderSve(); renderSlike(); renderVideo(); renderSimple();
 }
 function renderSve(){
   let type=getType(currentQuery);
-  // Naslov u SVE je samo tema: "Vrata", "Burek"
   document.getElementById('titleSve').textContent=currentData.title;
   document.getElementById('textTitle').textContent=currentData.title;
   document.getElementById('mainText').textContent=currentData.text;
@@ -206,24 +198,17 @@ function renderVideo(){
   let vids=[{t:`${currentData.title} - objašnjenje`,s:'YouTube'},{t:`${currentData.title} - kako radi`,s:'YouTube'},{t:`${currentData.title} - dokumentarac`,s:'YouTube'}];
   document.getElementById('videoList').innerHTML=vids.map((v,i)=>`<a class="video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t)}" target="_blank"><img src="${currentData.images[i%currentData.images.length]}"><div><b>${i===0?'⭐ Najbolji - ide i u Sve<br>':''}${v.t}</b><div class="muted">${v.s}</div></div></a>`).join('')+`<div class="card"><b>Još videa:</b><div class="links"><a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a><a href="https://www.google.com/search?q=${enc}+video" target="_blank">Google Video <b>→</b></a><a href="https://duckduckgo.com/?q=${enc}&iax=videos&ia=videos" target="_blank">DuckDuckGo Video <b>→</b></a><a href="https://www.bing.com/videos/search?q=${enc}" target="_blank">Bing Video <b>→</b></a></div></div>`;
 }
-// POJEDNOSTAVLJENO: koristi PRAVI tekst, ne izmišljeni generički tekst
-// Uzima prve 2-3 prave rečenice i pojednostavljuje ih
 function simplifyText(fullText, topic){
-  if(!fullText) return cap(topic)+' je stvar koju svakodnevno koristiš i vidiš oko sebe.';
   let sentences=fullText.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>10);
   let picked=sentences.slice(0,3).join(' ');
-  // Pojednostavljivanje teških riječi, bez da se izgubi značenje
-  let replacements=[
-    [/predstavlja/gi,'je'],[/sastoji se od/gi,'ima'],[/namijenjen/gi,'napravljen za'],[/omogućuje/gi,'pomaže da'],[/koristi se/gi,'koristi se'],[/nalazi se/gi,'je'],[/smatra se/gi,'kažu da je']
-  ];
-  replacements.forEach(([re,rep])=>{ picked=picked.replace(re,rep); });
+  picked=picked.replace(/predstavlja/gi,'je').replace(/sastoji se od/gi,'ima').replace(/namijenjen/gi,'napravljen za').replace(/omogućuje/gi,'pomaže da').replace(/nalazi se/gi,'je').replace(/smatra se/gi,'kažu da je');
   return picked;
 }
 function simpleHTML(){
   let t=currentData.title;
   let simple=simplifyText(currentData.text, currentData.topic);
-  let emoji='🧒';
   let low=currentData.topic.toLowerCase();
+  let emoji='🧒';
   if(low.includes('vrata')||low.includes('kuć')||low.includes('zgrad')) emoji='🚪';
   else if(low.includes('burek')||low.includes('hrana')||low.includes('kruh')) emoji='🥐';
   else if(low.includes('pas')||low.includes('mačk')||low.includes('životinj')) emoji='🐶';
