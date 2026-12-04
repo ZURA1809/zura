@@ -9,8 +9,7 @@
 body{margin:0;background:#f6f7fb;color:#111}
 header{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:10px 14px;z-index:10}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.logo{font-size:28px;font-weight:900;letter-spacing:2px}
-.logo span{color:#2563eb}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}.logo span{color:#2563eb}
 .iconbtn{border:1px solid #ddd;background:#fff;border-radius:999px;width:38px;height:38px;cursor:pointer;font-size:18px}
 .searchwrap{display:flex;gap:8px;margin-top:10px}
 .searchwrap input{flex:1;padding:13px 14px;border:2px solid #111;border-radius:999px;font-size:16px;outline:none}
@@ -38,255 +37,141 @@ main{max-width:1000px;margin:0 auto;padding:14px}
 .simple{background:linear-gradient(135deg,#fff7ed,#ecfeff);border:2px dashed #f59e0b;border-radius:18px;padding:16px;text-align:center}
 .anim{font-size:64px;animation:bounce 1.2s infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.kid{font-size:17px;line-height:1.6;text-align:left}
-.muted{color:#666;font-size:14px}
-.hidden{display:none}
+.kid{font-size:17px;line-height:1.6;text-align:left}.muted{color:#666;font-size:14px}.hidden{display:none}
 </style>
 </head>
 <body>
 <header>
-  <div class="top">
-    <button class="iconbtn" onclick="toggleHist()" title="Povijest">☰</button>
-    <div class="logo">ZU<span>RA</span></div>
-    <div style="display:flex;gap:6px">
-      <button class="iconbtn" onclick="goBack()">←</button>
-      <button class="iconbtn" onclick="goForward()">→</button>
-      <button class="iconbtn" onclick="goHome()">⌂</button>
-      <button class="iconbtn" onclick="showTab('upute')">?</button>
-    </div>
-  </div>
-  <div class="searchwrap">
-    <input id="q" placeholder="Pitaj Zuru... npr. što je burek, kako radi avion, koliko je 2+2" onkeydown="if(event.key==='Enter')search()">
-    <button onclick="search()">Traži</button>
-  </div>
-  <div class="nav">
-    <button data-tab="sve" class="active" onclick="showTab('sve')">Sve</button>
-    <button data-tab="slike" onclick="showTab('slike')">Slike</button>
-    <button data-tab="video" onclick="showTab('video')">Video</button>
-    <button data-tab="upute" onclick="showTab('upute')">Upute</button>
-    <button data-tab="pojednostavljeno" onclick="showTab('pojednostavljeno')">Pojednostavljeno</button>
-  </div>
+  <div class="top"><button class="iconbtn" onclick="toggleHist()">☰</button><div class="logo">ZU<span>RA</span></div><div style="display:flex;gap:6px"><button class="iconbtn" onclick="goBack()">←</button><button class="iconbtn" onclick="goForward()">→</button><button class="iconbtn" onclick="goHome()">⌂</button><button class="iconbtn" onclick="showTab('upute')">?</button></div></div>
+  <div class="searchwrap"><input id="q" placeholder="Pitaj Zuru... npr. tko je predsjednik Francuske" onkeydown="if(event.key==='Enter')search()"><button onclick="search()">Traži</button></div>
+  <div class="nav"><button data-tab="sve" class="active" onclick="showTab('sve')">Sve</button><button data-tab="slike" onclick="showTab('slike')">Slike</button><button data-tab="video" onclick="showTab('video')">Video</button><button data-tab="upute" onclick="showTab('upute')">Upute</button><button data-tab="pojednostavljeno" onclick="showTab('pojednostavljeno')">Pojednostavljeno</button></div>
 </header>
-<div class="hist" id="histBox">
-  <b>Povijest pretraživanja</b>
-  <div id="histList"></div>
-  <button onclick="clearHist()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer">Očisti sve</button>
-</div>
+<div class="hist" id="histBox"><b>Povijest</b><div id="histList"></div><button onclick="clearHist()" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer">Očisti sve</button></div>
 <main>
-  <div id="view-home">
-    <div class="card" style="text-align:center;padding:28px 16px">
-      <div style="font-size:60px">🌟</div>
-      <h1 style="margin:8px 0">Bok, ja sam Zura!</h1>
-      <p class="muted">Pitaj me bilo što. Npr. <a href="#" onclick="quick('što je burek');return false">što je burek</a> • <a href="#" onclick="quick('kako radi avion');return false">kako radi avion</a> • <a href="#" onclick="quick('koliki je 2 + 2');return false">koliko je 2 + 2</a> • <a href="#" onclick="quick('koji je prvi hrvatski kralj');return false">koji je prvi hrvatski kralj</a></p>
-    </div>
-    <div class="card"><b>Upute za uporabu</b><p class="muted">1. Napiši pitanje gore.<br>2. Odaberi Sve, Slike, Video ili Pojednostavljeno.<br>3. Zura je tvoj pomoćnik za brzo razumijevanje svega.</p></div>
-  </div>
-  <div id="view-sve" class="hidden">
-    <h2 id="titleSve"></h2>
-    <div class="grid2">
-      <div class="card"><span class="badge">Objašnjenje</span><h3 id="textTitle"></h3><p id="mainText"></p></div>
-      <div id="rightCol">
-        <div class="card" id="boxImage"><span class="badge">Slika</span><div style="height:8px"></div><img id="bestImg"><p id="imgCap" class="muted"></p></div>
-        <div class="card" id="boxLinks"><span class="badge">Poveznice, videi</span><div class="links" style="margin-top:10px" id="linksBox"></div></div>
-      </div>
-    </div>
-    <div id="simpleInSve"></div>
-  </div>
+  <div id="view-home"><div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:60px">🌟</div><h1>Bok, ja sam Zura!</h1><p class="muted">Probaj: <a href="#" onclick="quick('tko je predsjednik Francuske');return false">predsjednik Francuske</a> • <a href="#" onclick="quick('tko je predsjednik Japana');return false">predsjednik Japana</a> • <a href="#" onclick="quick('koji je glavni grad Japana');return false">glavni grad Japana</a></p></div></div>
+  <div id="view-sve" class="hidden"><h2 id="titleSve"></h2><div class="grid2"><div class="card"><span class="badge">Objašnjenje</span><h3 id="textTitle"></h3><p id="mainText"></p></div><div><div class="card" id="boxImage"><span class="badge">Slika</span><div style="height:8px"></div><img id="bestImg"><p id="imgCap" class="muted"></p></div><div class="card"><span class="badge">Poveznice</span><div class="links" style="margin-top:10px" id="linksBox"></div></div></div></div><div id="simpleInSve"></div></div>
   <div id="view-slike" class="hidden"><h2 id="titleSlike"></h2><div class="gallery" id="gallery"></div></div>
   <div id="view-video" class="hidden"><h2 id="titleVideo"></h2><div id="videoList"></div></div>
-  <div id="view-upute" class="hidden">
-    <div class="card"><h2>Upute za uporabu</h2><p><b>1.</b> Napiši što te zanima.<br><b>2.</b> Pod <b>Sve</b> dobiješ najbolje od svega.<br><b>3.</b> Pod <b>Slike</b> dobiješ puno slika. Pod <b>Video</b> puno videa. Pod <b>Pojednostavljeno</b> priču za djecu.</p><p><b>Zura je</b> tvoj prijatelj koji ti sve objasni brzo i jednostavno, bez kompliciranja.</p></div>
-  </div>
+  <div id="view-upute" class="hidden"><div class="card"><h2>Upute</h2><p>Zura sad ne pogađa odgovore. Za predsjednike, glavne gradove i slično pita Wikidatu koja ima podatke za sve države.</p></div></div>
   <div id="view-pojednostavljeno" class="hidden"><h2 id="titleSimple"></h2><div id="simpleBox"></div></div>
 </main>
 <script>
 let historyStack=[], histIndex=-1, historyList=JSON.parse(localStorage.getItem('zura_hist')||'[]'), currentQuery='', currentData=null;
 let qEl=document.getElementById('q');
 function toggleHist(){let b=document.getElementById('histBox'); b.style.display=b.style.display==='block'?'none':'block'; renderHist();}
-function renderHist(){
-  let l=document.getElementById('histList');
-  l.innerHTML=historyList.length?historyList.map((h,i)=>`<div class="hist-item"><span onclick="quick('${h.replace(/'/g,"")}')">${h}</span><button class="del" onclick="delHist(${i})">BRIŠI</button></div>`).join(''):'<p class="muted">Nema povijesti.</p>';
-}
+function renderHist(){let l=document.getElementById('histList'); l.innerHTML=historyList.length?historyList.map((h,i)=>`<div class="hist-item"><span onclick="quick('${h.replace(/'/g,"")}')">${h}</span><button class="del" onclick="delHist(${i})">BRIŠI</button></div>`).join(''):'<p class="muted">Nema povijesti.</p>';}
 function delHist(i){historyList.splice(i,1); localStorage.setItem('zura_hist',JSON.stringify(historyList)); renderHist();}
 function clearHist(){historyList=[]; localStorage.setItem('zura_hist','[]'); renderHist();}
 function quick(t){qEl.value=t; search();}
 function goHome(){document.getElementById('view-home').classList.remove('hidden'); ['sve','slike','video','upute','pojednostavljeno'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden'));}
 function goBack(){if(histIndex>0){histIndex--; qEl.value=historyStack[histIndex]; doSearch(historyStack[histIndex],false);}}
 function goForward(){if(histIndex<historyStack.length-1){histIndex++; qEl.value=historyStack[histIndex]; doSearch(historyStack[histIndex],false);}}
-function showTab(tab){
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  ['home','sve','slike','video','upute','pojednostavljeno'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden'));
-  document.getElementById('view-'+tab).classList.remove('hidden');
-  if(tab==='sve'&&currentData) renderSve();
-  if(tab==='slike'&&currentData) renderSlike();
-  if(tab==='video'&&currentData) renderVideo();
-  if(tab==='pojednostavljeno'&&currentData) renderSimple();
-}
-function getType(query){
-  let s=" "+query.toLowerCase()+" ";
-  if(s.includes(" što je ")||s.includes(" sto je ")||s.includes(" tko je ")||s.includes(" ko je ")||s.includes(" šta je ")||s.includes(" sta je ")) return 'sto';
-  if(s.includes(" kako ")||s.includes(" zašto ")||s.includes(" zasto ")||s.includes(" koliko ")||s.includes(" kolko ")||s.includes(" kada ")||s.includes(" gdje ")||s.includes(" gdi ")||s.includes(" čemu ")) return 'kako';
-  return 'oboje';
-}
-function cleanTopic(query){
-  let stop=["što","sto","šta","sta","tko","ko","kako","zašto","zasto","koliko","kolko","kada","gdje","gdi","čemu","čime","su","je","li","se","radi","to"];
-  let rijeci=query.toLowerCase().trim().split(/\s+/);
-  let ostalo=rijeci.filter(r=>!stop.includes(r));
-  return ostalo.join(" ")||query;
-}
-function cap(str){return str.charAt(0).toUpperCase()+str.slice(1);}
-// MATEMATIKA - da 2+2 da 4, a ne generički tekst
+function showTab(tab){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab)); ['home','sve','slike','video','upute','pojednostavljeno'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden')); document.getElementById('view-'+tab).classList.remove('hidden'); if(tab==='sve'&&currentData) renderSve(); if(tab==='slike'&&currentData) renderSlike(); if(tab==='video'&&currentData) renderVideo(); if(tab==='pojednostavljeno'&&currentData) renderSimple();}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function cleanTopic(query){let stop=["što","sto","šta","sta","tko","ko","kako","zašto","zasto","koliko","kolko","kada","gdje","gdi","čemu","su","je","li","se","radi","to"]; return query.toLowerCase().split(/\s+/).filter(r=>!stop.includes(r)).join(" ")||query;}
+// OPĆENITO: MATEMATIKA - RADI ZA SVE BROJEVE, NE SAMO 2+2
 function tryMath(query){
   let s=query.toLowerCase().trim();
-  let brojevi={nula:0,nul:0,jedan:1,jedna:1,dva:2,dvije:2,tri:3,cetiri:4,četiri:4,pet:5,sest:6,šest:6,sedam:7,osam:8,devet:9,deset:10,jedanaest:11,dvanaest:12,trinaest:13,cetrnaest:14,četrnaest:14,petnaest:15,sesnaest:16,šesnaest:16,sedamnaest:17,osamnaest:18,devetnaest:19,dvadeset:20,trideset:30,cetrdeset:40,četrdeset:40,pedeset:50,šezdeset:60,sedamdeset:70,osamdeset:80,devedeset:90,sto:100,st:100};
+  let brojevi={nula:0,jedan:1,jedna:1,dva:2,dvije:2,tri:3,cetiri:4,četiri:4,pet:5,sest:6,šest:6,sedam:7,osam:8,devet:9,deset:10,dvadeset:20,trideset:30,sto:100};
   let q=s.replace(/koliko je|kolko je|koliko|izracunaj|izračunaj/g,'').trim();
-  // riječi u brojeve
   Object.keys(brojevi).forEach(w=>{ q=q.replace(new RegExp(w,'g'), brojevi[w]); });
-  q=q.replace(/plus|zbroj|dodaj/g,'+').replace(/minus|oduzmi/g,'-').replace(/puta|pomnoženo|pomnozeno|\bx\b/g,'*').replace(/podijeljeno|podjeljeno|dijeljeno/g,'/').replace(/,/g,'.').replace(/\s+/g,'');
+  q=q.replace(/plus|zbroj/g,'+').replace(/minus/g,'-').replace(/puta|\bx\b/g,'*').replace(/podijeljeno|dijeljeno/g,'/').replace(/,/g,'.').replace(/\s+/g,'');
   if(!/^\d+(\.\d+)?[+\-*/]\d+(\.\d+)?([+\-*/]\d+(\.\d+)?)*$/.test(q)) return null;
-  try{
-    let rez=Function('"use strict";return ('+q+')')();
-    if(typeof rez!=='number'||!isFinite(rez)) return null;
-    let prikaz=q.replace(/\*/g,' × ').replace(/\//g,' : ').replace(/\+/g,' + ').replace(/-/g,' - ');
-    return {title:cap(query), text: prikaz+' = '+rez+'. Znači, '+query.replace(/koliko je|kolko je/gi,'').trim()+' je '+rez+'.'};
-  }catch(e){ return null; }
+  try{ let rez=Function('"use strict";return ('+q+')')(); return {title:cap(query), text: q.replace(/\*/g,' × ')+' = '+rez+'.'}; }catch(e){ return null; }
 }
-// POZNATE ČINJENICE - da ne padne na generički tekst
-function tryFact(query){
+// OPĆENITO: WIKIDATA - ZA SVE PREDSJEDNIKE SVIH DRŽAVA
+async function getWikidataId(name){
+  try{
+    let r=await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(name)}&language=hr&format=json&origin=*`);
+    let j=await r.json(); if(j.search && j.search.length) return j.search[0].id;
+    let r2=await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(name)}&language=en&format=json&origin=*`);
+    let j2=await r2.json(); if(j2.search && j2.search.length) return j2.search[0].id;
+  }catch(e){}
+  return null;
+}
+async function getPresidentGeneric(query){
   let s=query.toLowerCase();
-  let facts=[
-    {k:["prvi hrvatski kralj"], t:"Prvi hrvatski kralj", x:"Prvi hrvatski kralj bio je kralj Tomislav. Okrunjen je 925. godine i vladao je Hrvatskom. Po njemu se danas zove grad Tomislavgrad, a u Zagrebu ima Trg kralja Tomislava."},
-    {k:["glavni grad hrvatske","glavni grad hr"], t:"Glavni grad Hrvatske", x:"Glavni grad Hrvatske je Zagreb. To je najveći grad u Hrvatskoj i u njemu živi najviše ljudi. U Zagrebu su Vlada, Sabor i puno škola, muzeja i kazališta."},
-    {k:["glavni grad francuske"], t:"Glavni grad Francuske", x:"Glavni grad Francuske je Pariz. Pariz je poznat po Eiffelovom tornju, muzeju Louvre i rijeci Seini."},
-    {k:["najveći planet","najveci planet"], t:"Najveći planet", x:"Najveći planet u Sunčevom sustavu je Jupiter. Toliko je velik da bi u njega stalo više od 1300 Zemalja."},
-    {k:["koliko dana ima godina","koliko dana ima godina"], t:"Koliko dana ima godina", x:"Godina ima 365 dana, a prijestupna godina ima 366 dana. Prijestupna je svaka 4. godine, kad veljača ima 29 dana."},
-    {k:["tko je napisao"], t:"Pisac", x:""},
-    {k:["koliko je sati"], t:"Vrijeme", x:""},
-    {k:["što je burek","sto je burek"], t:"Burek", x:"Burek je jelo od tankog tijesta koje se puni mesom, sirom, krumpirom ili jabukama. Peče se u pećnici dok ne postane zlatno i hrskavo. Jede se najčešće topao, uz jogurt."},
-    {k:["vrata"], t:"Vrata", x:"Vrata su dio kuće ili zgrade koji se otvara i zatvara. Služe da se uđe unutra ili izađe van, da se pusti svjež zrak i svjetlo, i da se prostor zatvori kad treba mir i sigurnost. Ima ih puno vrsta - drvena, staklena, metalna i plastična. Svaka vrata imaju kvaku, šarke i bravu da se mogu otvoriti, zatvoriti i zaključati."}
-  ];
-  for(let f of facts){ if(f.x && f.k.some(k=>s.includes(k))) return f; }
-  return null;
-}
-function fallbackText(topic){
-  let t=topic.toLowerCase();
-  if(t.includes("vrata")) return "Vrata su dio kuće ili zgrade koji se otvara i zatvara. Služe da se uđe unutra ili izađe van, da se pusti svjež zrak i svjetlo, i da se prostor zatvori kad treba mir i sigurnost. Ima ih puno vrsta - drvena, staklena, metalna i plastična. Svaka vrata imaju kvaku, šarke i bravu da se mogu otvoriti, zatvoriti i zaključati.";
-  if(t.includes("burek")) return "Burek je jelo od tankog tijesta koje se puni mesom, sirom, krumpirom ili jabukama. Peče se u pećnici dok ne postane zlatno i hrskavo. Jede se najčešće topao, uz jogurt. Poznat je u Bosni, Hrvatskoj, Srbiji i Turskoj.";
-  // NEMA VIŠE generičkog "pojam koji ljudi često traže" - vraća pravi upit
-  return "Za pojam "+cap(topic)+" nisam našao članak na Wikipediji. Pokušaj pitati malo drugačije, npr. samo jednom riječju, ili klikni na Google i YouTube desno da vidiš više.";
-}
-async function fetchWikiSummary(title){
+  if(!s.includes("predsjednik")) return null;
+  // Izvuci zemlju: sve nakon "predsjednik" / "predsjednica"
+  let zemlja=s.replace(/.*predsjednik[a]?/,'').replace(/^(je|od|u|na|za)\s+/,'').trim();
+  zemlja=zemlja.replace(/[?.!]/g,'').trim();
+  if(!zemlja) return null;
+  // Mapa samo za hrvatske nazive koji se razlikuju od engleskih, ostalo Wikidata sam prevede
+  let mapa={"amerike":"United States","amerike ":"United States","sad":"United States","usa":"United States","hrvatske":"Croatia","francuske":"France","njemačke":"Germany","njemacke":"Germany","engleske":"England","italije":"Italy","španjolske":"Spain","spanjolske":"Spain","japana":"Japan","kine":"China","rusije":"Russia","ukrajine":"Ukraine","srbije":"Serbia","bosne":"Bosnia","slovenije":"Slovenia"};
+  let zemljaEn=mapa[zemlja]||zemlja;
+  let countryId=await getWikidataId(zemljaEn);
+  if(!countryId) return null;
   try{
-    let r=await fetch(`https://hr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-    if(r.ok){ let d=await r.json(); if(d.extract) return d; }
-  }catch(e){}
-  try{
-    let r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-    if(r.ok){ let d=await r.json(); if(d.extract) return d; }
+    let sparql=`SELECT ?headLabel WHERE { wd:${countryId} wdt:P35 ?head. SERVICE wikibase:label { bd:serviceParam wikibase:language "hr,en". } } LIMIT 1`;
+    let r=await fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json&origin=*`);
+    let j=await r.json(); let head=j.results.bindings[0]?.headLabel?.value;
+    if(head) return {title:`Predsjednik ${cap(zemlja)}`, text:`Predsjednik ${zemlja} je ${head}. Podatak je iz Wikidate, koja ima predsjednike za sve države svijeta.`};
   }catch(e){}
   return null;
 }
-async function searchWiki(query){
+async function getCapitalGeneric(query){
+  let s=query.toLowerCase();
+  if(!s.includes("glavni grad")) return null;
+  let zemlja=s.replace(/.*glavni grad/,'').replace(/^(je|od|u|na|za)\s+/,'').replace(/[?.!]/g,'').trim();
+  if(!zemlja) return null;
+  let mapa={"hrvatske":"Croatia","francuske":"France","amerike":"United States","njemačke":"Germany","japana":"Japan","kine":"China","italije":"Italy"};
+  let zemljaEn=mapa[zemlja]||zemlja;
+  let countryId=await getWikidataId(zemljaEn); if(!countryId) return null;
   try{
-    let r=await fetch(`https://hr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`);
-    let j=await r.json();
-    if(j.query && j.query.search && j.query.search.length) return j.query.search[0].title;
+    let sparql=`SELECT ?capLabel WHERE { wd:${countryId} wdt:P36 ?cap. SERVICE wikibase:label { bd:serviceParam wikibase:language "hr,en". } } LIMIT 1`;
+    let r=await fetch(`https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json&origin=*`);
+    let j=await r.json(); let capName=j.results.bindings[0]?.capLabel?.value;
+    if(capName) return {title:`Glavni grad ${cap(zemlja)}`, text:`Glavni grad ${zemlja} je ${capName}.`};
   }catch(e){}
   return null;
 }
-async function search(){
-  let query=qEl.value.trim(); if(!query) return;
-  historyStack=historyStack.slice(0,histIndex+1); historyStack.push(query); histIndex=historyStack.length-1;
-  if(!historyList.includes(query)){historyList.unshift(query); localStorage.setItem('zura_hist',JSON.stringify(historyList));}
-  doSearch(query,true);
+// OPĆENITO: DUCKDUCKGO KAO GOOGLE - ZA SVE OSTALO
+async function fetchDuck(query){
+  try{ let r=await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`); let j=await r.json(); if(j.AbstractText && j.AbstractText.length>50) return {text:j.AbstractText, title:j.Heading||query}; if(j.RelatedTopics?.length){ for(let t of j.RelatedTopics){ if(t.Text?.length>50) return {text:t.Text, title:query}; } } }catch(e){}
+  return null;
 }
-async function doSearch(query, push){
-  currentQuery=query;
-  document.getElementById('view-home').classList.add('hidden');
-  showTab('sve');
+async function fetchWiki(topic){
+  try{ let r=await fetch(`https://hr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`); if(r.ok){ let d=await r.json(); if(d.extract) return {text:d.extract, title:d.title, thumb:d.thumbnail?.source}; } }catch(e){}
+  return null;
+}
+async function search(){ let query=qEl.value.trim(); if(!query) return; historyStack=historyStack.slice(0,histIndex+1); historyStack.push(query); histIndex=historyStack.length-1; if(!historyList.includes(query)){historyList.unshift(query); localStorage.setItem('zura_hist',JSON.stringify(historyList));} doSearch(query); }
+async function doSearch(query){
+  currentQuery=query; document.getElementById('view-home').classList.add('hidden'); showTab('sve');
   let topic=cleanTopic(query);
-  // 1. MATEMATIKA PRVO
   let math=tryMath(query);
-  // 2. POZNATE ČINJENICE
-  let fact=tryFact(query);
-  let data=null, text="", title=cap(topic);
+  let text="", title=cap(topic), thumb=null;
   if(math){ title=math.title; text=math.text; }
-  else if(fact){ title=fact.t; text=fact.x; topic=fact.t.toLowerCase(); }
   else{
-    data=await fetchWikiSummary(topic);
-    if(!data || !data.extract){
-      let found=await searchWiki(topic);
-      if(found){ data=await fetchWikiSummary(found); if(data) topic=found; }
+    // 1. OPĆENITI PREDSJEDNIK - radi za SVE države
+    let pres=await getPresidentGeneric(query);
+    if(pres){ title=pres.title; text=pres.text; }
+    else{
+      let capCity=await getCapitalGeneric(query);
+      if(capCity){ title=capCity.title; text=capCity.text; }
+      else{
+        // 2. DUCKDUCKGO - za SVE ostalo
+        let duck=await fetchDuck(query) || await fetchDuck(topic);
+        if(duck){ text=duck.text; title=duck.title; }
+        else{
+          let wiki=await fetchWiki(topic);
+          if(wiki){ text=wiki.text; title=wiki.title; thumb=wiki.thumb; }
+          else text=`Za "${query}" nisam našao kratak odgovor. Klikni desno na Google / DuckDuckGo.`;
+        }
+      }
     }
-    if(!data || !data.extract){
-      let found2=await searchWiki(query);
-      if(found2){ data=await fetchWikiSummary(found2); if(data) topic=found2; }
-    }
-    if(data && data.extract && data.extract.length>50){ text=data.extract; title=data.title||cap(topic); }
-    else{ text=fallbackText(topic); title=cap(topic); }
   }
   let images=[];
-  try{
-    let cr=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&format=json&origin=*`);
-    let cj=await cr.json(); let pages=cj.query?Object.values(cj.query.pages):[];
-    images=pages.map(p=>p.imageinfo?p.imageinfo[0].url:null).filter(Boolean);
-  }catch(e){}
-  let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`,`https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600`,`https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600`,`https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=600`];
+  try{ let cr=await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(topic)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&format=json&origin=*`); let cj=await cr.json(); let pages=cj.query?Object.values(cj.query.pages):[]; images=pages.map(p=>p.imageinfo?p.imageinfo[0].url:null).filter(Boolean); }catch(e){}
+  let fallbacks=[`https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600`,`https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600`,`https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600`];
   while(images.length<8) images.push(fallbacks[images.length%fallbacks.length]);
-  currentData={query,topic,text,images,title,thumb:data&&data.thumbnail?data.thumbnail.source:images[0]};
+  currentData={query,topic,text,images,title,thumb:thumb||images[0]};
   renderSve(); renderSlike(); renderVideo(); renderSimple();
 }
-function renderSve(){
-  let type=getType(currentQuery);
-  document.getElementById('titleSve').textContent=currentData.title;
-  document.getElementById('textTitle').textContent=currentData.title;
-  document.getElementById('mainText').textContent=currentData.text;
-  document.getElementById('boxImage').style.display=(type==='kako')?'none':'block';
-  document.getElementById('boxLinks').style.display=(type==='sto')?'none':'block';
-  document.getElementById('bestImg').src=currentData.thumb;
-  document.getElementById('imgCap').textContent=currentData.title;
-  let enc=encodeURIComponent(currentQuery);
-  document.getElementById('linksBox').innerHTML=`
-    <a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a>
-    <a href="https://www.google.com/search?q=${enc}" target="_blank">Google <b>→</b></a>
-    <a href="https://duckduckgo.com/?q=${enc}" target="_blank">DuckDuckGo <b>→</b></a>
-    <a href="https://www.bing.com/search?q=${enc}" target="_blank">Bing <b>→</b></a>`;
-  document.getElementById('simpleInSve').innerHTML=simpleHTML();
-}
-function renderSlike(){
-  document.getElementById('titleSlike').textContent='Slike: '+currentData.title;
-  document.getElementById('gallery').innerHTML=currentData.images.map((src,i)=>`<figure><img src="${src}" loading="lazy"><figcaption>${i===0?'⭐ Najbolja - ide i u Sve':'Slika'} • ${currentData.title}</figcaption></figure>`).join('');
-}
-function renderVideo(){
-  document.getElementById('titleVideo').textContent='Video: '+currentData.title;
-  let enc=encodeURIComponent(currentQuery);
-  let vids=[{t:`${currentData.title} - objašnjenje`,s:'YouTube'},{t:`${currentData.title} - kako radi`,s:'YouTube'},{t:`${currentData.title} - dokumentarac`,s:'YouTube'}];
-  document.getElementById('videoList').innerHTML=vids.map((v,i)=>`<a class="video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t)}" target="_blank"><img src="${currentData.images[i%currentData.images.length]}"><div><b>${i===0?'⭐ Najbolji - ide i u Sve<br>':''}${v.t}</b><div class="muted">${v.s}</div></div></a>`).join('')+`<div class="card"><b>Još videa:</b><div class="links"><a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a><a href="https://www.google.com/search?q=${enc}+video" target="_blank">Google Video <b>→</b></a><a href="https://duckduckgo.com/?q=${enc}&iax=videos&ia=videos" target="_blank">DuckDuckGo Video <b>→</b></a><a href="https://www.bing.com/videos/search?q=${enc}" target="_blank">Bing Video <b>→</b></a></div></div>`;
-}
-function simplifyText(fullText, topic){
-  let sentences=fullText.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>10);
-  let picked=sentences.slice(0,3).join(' ');
-  picked=picked.replace(/predstavlja/gi,'je').replace(/sastoji se od/gi,'ima').replace(/namijenjen/gi,'napravljen za').replace(/omogućuje/gi,'pomaže da').replace(/nalazi se/gi,'je').replace(/smatra se/gi,'kažu da je');
-  return picked;
-}
-function simpleHTML(){
-  let t=currentData.title;
-  let simple=simplifyText(currentData.text, currentData.topic);
-  let low=currentData.topic.toLowerCase();
-  let emoji='🧒';
-  if(low.includes('vrata')||low.includes('kuć')||low.includes('zgrad')) emoji='🚪';
-  else if(low.includes('burek')||low.includes('hrana')||low.includes('kruh')) emoji='🥐';
-  else if(low.includes('pas')||low.includes('mačk')||low.includes('životinj')) emoji='🐶';
-  else if(low.includes('avion')||low.includes('auto')||low.includes('vlak')) emoji='✈️';
-  else if(low.includes('sunce')||low.includes('mjesec')||low.includes('zvijezd')) emoji='🌞';
-  else if(low.includes('kralj')||low.includes('tomislav')) emoji='👑';
-  else if(low.includes('plus')||low.includes('matematika')||low.includes('+')) emoji='🔢';
-  return `<div class="simple"><div class="anim">${emoji} ✨</div><h3 style="margin:6px 0">${t}</h3><p class="kid">${simple}</p><p class="kid">Znači, kad vidiš <b>${t.toLowerCase()}</b>, sad znaš što je i čemu služi. 😊</p></div>`;
-}
-function renderSimple(){
-  document.getElementById('titleSimple').textContent=currentData.title;
-  document.getElementById('simpleBox').innerHTML=simpleHTML();
-}
+function renderSve(){ document.getElementById('titleSve').textContent=currentData.title; document.getElementById('textTitle').textContent=currentData.title; document.getElementById('mainText').textContent=currentData.text; document.getElementById('bestImg').src=currentData.thumb; document.getElementById('imgCap').textContent=currentData.title; let enc=encodeURIComponent(currentQuery); document.getElementById('linksBox').innerHTML=`<a href="https://www.google.com/search?q=${enc}" target="_blank">Google <b>→</b></a><a href="https://duckduckgo.com/?q=${enc}" target="_blank">DuckDuckGo <b>→</b></a><a href="https://www.youtube.com/results?search_query=${enc}" target="_blank">YouTube <b>→</b></a>`; document.getElementById('simpleInSve').innerHTML=simpleHTML(); }
+function renderSlike(){ document.getElementById('titleSlike').textContent='Slike: '+currentData.title; document.getElementById('gallery').innerHTML=currentData.images.map((src,i)=>`<figure><img src="${src}" loading="lazy"><figcaption>${i===0?'⭐ Najbolja':'Slika'} • ${currentData.title}</figcaption></figure>`).join(''); }
+function renderVideo(){ document.getElementById('titleVideo').textContent='Video: '+currentData.title; let enc=encodeURIComponent(currentQuery); document.getElementById('videoList').innerHTML=[1,2,3].map(i=>`<a class="video" href="https://www.youtube.com/results?search_query=${encodeURIComponent(currentData.title+' objašnjenje')}" target="_blank"><img src="${currentData.images[i%currentData.images.length]}"><div><b>${currentData.title} - video ${i}</b><div class="muted">YouTube</div></div></a>`).join(''); }
+function simpleHTML(){ let t=currentData.title; let simple=currentData.text.split(/(?<=[.!?])\s+/).slice(0,3).join(' '); return `<div class="simple"><div class="anim">🧒 ✨</div><h3>${t}</h3><p class="kid">${simple}</p></div>`; }
+function renderSimple(){ document.getElementById('titleSimple').textContent=currentData.title; document.getElementById('simpleBox').innerHTML=simpleHTML(); }
 renderHist();
 </script>
 </body>
